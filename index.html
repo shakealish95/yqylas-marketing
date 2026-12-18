@@ -246,7 +246,7 @@ a{color:var(--accent)}
     <span id="proj-link" hidden style="display:none"></span>
     <div class="meta" id="updated">Данные загружаются…</div>
   </header>
-  <nav class="tabs" id="tabs" aria-label="Разделы"><button type="button" data-tab="summary" class="on">Общий</button><button type="button" data-tab="marketing">Маркетинг</button><button type="button" data-tab="sales">Продажи</button><button type="button" data-tab="strategy">Стратегия</button></nav>
+  <nav class="tabs" id="tabs" aria-label="Разделы"><button type="button" data-tab="summary" class="on">Общий</button><button type="button" data-tab="performance">Performance</button><button type="button" data-tab="content">Контент</button><button type="button" data-tab="sales">Продажи</button><button type="button" data-tab="strategy">Стратегия</button></nav>
   <div class="status" id="status" hidden></div>
 
   <section class="card" id="dash" data-tab="summary">
@@ -289,14 +289,10 @@ a{color:var(--accent)}
       <div id="task-list"></div>
       <p class="note" id="task-note">Галочки сохраняются сразу в Google Таблицу и видны Алишеру.</p>
     </div>
-    <div class="card"><h2>Выполнение задач по дням</h2><div class="chart" id="ch-tasks"></div>
+    <div class="card"><h2 id="tasks-ch-title">Выполнение задач по дням</h2><div class="chart" id="ch-tasks"></div>
       <p class="note">Пунктир — цель 80%. Будние дни за 30 дней.</p></div>
   </section>
 
-  <section class="subnav" data-tab="marketing" aria-label="Направление">
-    <button type="button" data-sub="perf" class="on">Performance-маркетинг</button><button type="button" data-sub="content">Контент-маркетинг</button>
-    <span class="meta" id="sub-meta">реклама, лиды, записи, креативы</span>
-  </section>
 
   <section class="card" id="kpi-card" data-tab="marketing" data-sub="perf">
     <div class="dayhead"><h2 id="kpi-title">Последние 7 дней</h2><div data-per></div></div>
@@ -321,18 +317,18 @@ a{color:var(--accent)}
   <section class="card" id="kpi-c-card" data-tab="marketing" data-sub="content">
     <div class="dayhead"><h2 id="kpi-c-title">Последние 7 дней</h2><div data-per></div></div>
     <div class="tiles kp" id="tiles-c"></div>
-    <p class="note">Instagram: охват — сумма дневных охватов аккаунта. Просмотры и досмотры — по рилсам, опубликованным в периоде.</p>
+    <p class="note">Instagram — через официальное подключение Meta: публикации, лайки и комментарии (по рилсам, опубликованным в периоде). Охваты и просмотры это подключение не отдаёт. Лиды из органики — из amoCRM.</p>
   </section>
 
   <section class="card" id="weeks-c" data-tab="marketing" data-sub="content">
     <h2>Неделя к неделе · контент</h2>
     <div class="scroll"><table id="weeks-c-table"></table></div>
-    <p class="note">План: 5–6 рилсов в неделю. Уход за 3 с выше 60% — слабый хук.</p>
+    <p class="note">План: 5 рилсов в неделю. Лайки и комментарии — по рилсам, вышедшим на этой неделе (на сегодня).</p>
   </section>
 
   <section class="charts" data-tab="marketing" data-sub="content">
     <div class="card"><h2>Рилсы по неделям</h2><div class="chart" id="ch-content"></div><p class="note">Пунктир — план 5 в неделю.</p></div>
-    <div class="card"><h2>Охват Instagram по дням</h2><div class="chart" id="ch-reach"></div></div>
+    <div class="card"><h2>Лайки и комментарии на рилсы</h2><div class="chart" id="ch-reach"></div><div class="legend"><span><b style="background:var(--accent)"></b>лайки</span><span><b style="background:var(--org)"></b>комментарии</span></div></div>
   </section>
 
   <section class="card" id="strategy" data-tab="strategy">
@@ -377,12 +373,12 @@ a{color:var(--accent)}
       <span><h2>Рилсы за 30 дней</h2><span class="meta" id="reels-sum"></span></span><span class="caret" aria-hidden="true">▾</span></button>
     <div id="reels-body" hidden>
       <div class="dayhead" style="margin-top:12px"><div class="legend" style="margin:0">
-        <span><b style="background:var(--good)"></b>сильный хук (уход &lt; 50%)</span><span><b style="background:var(--warn)"></b>средний (50–60%)</span><span><b style="background:var(--bad)"></b>слабый (&gt; 60%)</span><span><b style="background:transparent;border:1.5px dashed var(--bad)"></b>будний день без рилса</span></div>
+        <span><b style="background:var(--good)"></b>лайков больше обычного (≥ 1,3× медианы)</span><span><b style="background:var(--warn)"></b>как обычно</span><span><b style="background:var(--bad)"></b>меньше обычного (≤ 0,7×)</span><span><b style="background:transparent;border:1.5px dashed var(--bad)"></b>будний день без рилса</span></div>
         <div class="seg" id="reels-view" role="group" aria-label="Вид"><button type="button" data-v="cal" class="on">Календарь</button><button type="button" data-v="list">Список</button></div></div>
       <div id="reels-cal"></div>
       <div id="reels-detail"></div>
       <div class="scroll" id="reels-list" hidden><table id="reels-table"></table></div>
-      <p class="note">Нажмите на рилс в календаре — откроется разбор. Хорошо: уход за 3 с ниже 50% и среднее время просмотра от 10 с. План — рилс каждый будний день, 5 в неделю.</p>
+      <p class="note">Нажмите на рилс в календаре — откроется разбор. В ячейке — лайки и комментарии. План — рилс каждый будний день, 5 в неделю.</p>
     </div>
   </section>
 
@@ -429,7 +425,7 @@ let tpl=null, editing=null;
 const WD=["","понедельник","вторник","среда","четверг","пятница","суббота","воскресенье"];
 function T(){return tpl||{daily:DAILY,week:WEEK}}
 function isYqT(x){return x.p==="yq"||x.id==="w_yq"}
-function ownsT(x,isWeek,P){return P==="yq"?isYqT(x):!isYqT(x)}
+function ownsT(x,isWeek,P){return (P==="yq"?isYqT(x):!isYqT(x))&&catOf(x)===curCat()}
 function baseTasks(s,P){P=P||TPROJ;const w=weekday(s);if(w>5)return [];const t=T();
   const cp=x=>P==="yq"&&!isYqT(x)?Object.assign({},x,{id:"yq_"+x.id,shared:true}):Object.assign({},x);
   const d=t.daily.filter(x=>P==="yq"?x.p!=="ps":x.p!=="yq").map(cp);
@@ -437,8 +433,19 @@ function baseTasks(s,P){P=P||TPROJ;const w=weekday(s);if(w>5)return [];const t=T
   return d.concat(wk)}
 function extrasOf(s,P){P=P||TPROJ;return ((checks[s]&&checks[s].extra)||[]).filter(x=>P==="yq"?x.p==="yq":x.p!=="yq").map(x=>Object.assign({p:"all"},x,{t:"доп.",extra:true}))}
 function tasksFor(s,P){return baseTasks(s,P).concat(extrasOf(s,P))}
+const CAT={ads:"perf",off:"perf",creo:"perf",morning:"perf",w_report:"perf",w_launch:"perf",
+  deep:"content",st_ps:"content",st_yq:"content",prod:"content",reel_ps:"content",reel_yq:"content",dm:"content",evening:"content",w_plan:"content",w_shoot:"content",w_edit:"content",w_scripts:"content",
+  plan:"gen",yq:"gen",w_meet:"gen",w_yq:"gen"};
+const CATN={perf:"Performance",content:"Контент",gen:"Общие"};
+function catOf(t){return t.c||CAT[String(t.id).replace(/^yq_/,"")]||"gen"}
+function curCat(){return tab==="marketing"?(sub==="content"?"content":"perf"):"gen"}
+function tasksCat(s,c){c=c||curCat();return tasksFor(s).filter(t=>catOf(t)===c)}
+function placeTasks(){const t=document.getElementById("today");if(!t)return;
+  if(tab==="summary"){const a=document.getElementById("summary");if(a&&a.nextElementSibling!==t)a.after(t)}
+  else{const k=document.getElementById(sub==="content"?"kpi-c-card":"kpi-card");if(k&&k.previousElementSibling!==t)k.before(t)}}
 function newId(){return "x"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
 
+let igFirstStory=null;
 let PAY=null, proj="ps", period="7", db=null, cfg={}, canWrite=true, daily=[], creatives=null, reels=[], checks={}, day=astanaToday(), writing=Promise.resolve(), content={}, feedback={}, PW="", planWeek=null;
 const status=(msg)=>{const el=$("status");el.textContent=msg||"";el.hidden=!msg};
 function post(obj,errMsg){
@@ -453,11 +460,11 @@ function projSelect(val,id){const s=el("select","inp");if(id)s.id=id;[["all","О
 /* ---------- задачи ---------- */
 function renderTasks(){
   $("day").value=day;
-  $("day-title").textContent=(day===astanaToday()?"Сегодня, ":"")+ddmm(day)+", "+WD[weekday(day)];
+  $("day-title").textContent=CATN[curCat()]+" · "+(day===astanaToday()?"сегодня, ":"")+ddmm(day)+", "+WD[weekday(day)];
   const editBtn=$("edit-tasks");editBtn.hidden=!db||!canWrite;editBtn.textContent=editing?"Отменить":"Изменить список";
   if(editing){renderEditor();return}
   const list=$("task-list"); list.textContent="";
-  const ts=tasksFor(day), done=(checks[day]&&checks[day].done)||{};
+  const ts=tasksCat(day), done=(checks[day]&&checks[day].done)||{};
   if(!ts.length){list.appendChild(el("p","meta",weekday(day)>5?"Выходной — задач нет. Можно добавить допзадачу ниже.":"Задач нет."))}
   let lastGroup=null;
   ts.forEach(t=>{
@@ -501,7 +508,7 @@ function toggle(id,val){
   refreshAfter(); saveDay(d);
 }
 function addExtra(x,p){
-  const d=day, ex=((checks[d]&&checks[d].extra)||[]).concat([{id:newId(),x:x,p:p}]);
+  const d=day, ex=((checks[d]&&checks[d].extra)||[]).concat([{id:newId(),x:x,p:p,c:curCat()}]);
   checks[d]=Object.assign({},checks[d]||{},{extra:ex});
   refreshAfter(); const i=$("add-text");if(i)i.focus(); saveDay(d);
 }
@@ -516,7 +523,7 @@ function removeExtra(id){
 function startEdit(){const t=T();editing={daily:t.daily.filter(x=>ownsT(x,false,TPROJ)).map(x=>Object.assign({},x)),week:{}};for(let i=1;i<=5;i++)editing.week[i]=((t.week||{})[i]||[]).filter(x=>ownsT(x,true,TPROJ)).map(x=>Object.assign({},x));renderTasks()}
 function renderEditor(){
   const list=$("task-list"); list.textContent="";
-  list.appendChild(el("p","meta",TPROJ==="yq"?"Список задач Yqylas: изменения применятся ко всем дням. Общие задачи маркетолога (без метки) меняются в кабинете PianoSoul. Разовые задачи добавляйте как допзадачи.":"Это общий список: изменения применятся ко всем дням. Разовые задачи добавляйте как допзадачи."));
+  list.appendChild(el("p","meta",TPROJ==="yq"?"Список задач Yqylas: изменения применятся ко всем дням. Общие задачи маркетолога (без метки) меняются в кабинете PianoSoul. Разовые задачи добавляйте как допзадачи.":"Список задач направления «"+CATN[curCat()]+"»: изменения применятся ко всем дням. Разовые задачи добавляйте как допзадачи."));
   const section=(title,arr,withTime,withProj)=>{
     list.appendChild(el("div","group",title));
     arr.forEach((t,i)=>{
@@ -527,7 +534,7 @@ function renderEditor(){
       const del=el("button","del","×");del.type="button";del.title="Удалить";del.setAttribute("aria-label","Удалить: "+t.x);del.addEventListener("click",()=>{arr.splice(i,1);renderEditor()});row.appendChild(del);
       list.appendChild(row);
     });
-    const add=el("button","btn ghost","+ Добавить задачу");add.type="button";add.addEventListener("click",()=>{arr.push(withProj?{id:newId(),t:"",x:"",p:TPROJ==="yq"?"yq":"all"}:Object.assign({id:newId(),x:""},TPROJ==="yq"?{p:"yq"}:{}));renderEditor();const ins=list.querySelectorAll(".erow input.grow");if(ins.length)ins[ins.length-1].focus()});
+    const add=el("button","btn ghost","+ Добавить задачу");add.type="button";add.addEventListener("click",()=>{arr.push(withProj?{id:newId(),t:"",x:"",p:TPROJ==="yq"?"yq":"all",c:curCat()}:Object.assign({id:newId(),x:"",c:curCat()},TPROJ==="yq"?{p:"yq"}:{}));renderEditor();const ins=list.querySelectorAll(".erow input.grow");if(ins.length)ins[ins.length-1].focus()});
     list.appendChild(add);
   };
   section("Каждый день",editing.daily,true,true);
@@ -539,7 +546,7 @@ function renderEditor(){
     const clean=a=>a.filter(t=>(t.x||"").trim()).map(t=>Object.assign({},t,{x:t.x.trim(),t:(t.t||"").trim()}));
     const T0=T(),keepD=T0.daily.filter(x=>!ownsT(x,false,TPROJ));
     const nt={daily:TPROJ==="yq"?keepD.concat(clean(editing.daily)):clean(editing.daily).concat(keepD),week:{}};
-    for(let i=1;i<=5;i++){const keepW=((T0.week||{})[i]||[]).filter(x=>!ownsT(x,true,TPROJ));const c=clean(editing.week[i]).map(t=>Object.assign({id:t.id,x:t.x},t.p==="yq"?{p:"yq"}:{}));const all=TPROJ==="yq"?keepW.concat(c):c.concat(keepW);if(all.length)nt.week[i]=all}
+    for(let i=1;i<=5;i++){const keepW=((T0.week||{})[i]||[]).filter(x=>!ownsT(x,true,TPROJ));const c=clean(editing.week[i]).map(t=>Object.assign({id:t.id,x:t.x},t.p==="yq"?{p:"yq"}:{},t.c?{c:t.c}:{}));const all=TPROJ==="yq"?keepW.concat(c):c.concat(keepW);if(all.length)nt.week[i]=all}
     tpl=nt;editing=null;refreshAfter();post({action:"template",template:nt},"Список задач не сохранился. Проверьте интернет и сохраните ещё раз.");
   });
   const cancel=el("button","btn ghost","Отмена");cancel.type="button";cancel.addEventListener("click",()=>{editing=null;renderTasks()});
@@ -552,7 +559,7 @@ $("next-day").addEventListener("click",()=>{day=addDays(day,1);renderTasks()});
 $("day").addEventListener("change",e=>{const v=e.target.value;if(v&&e.target.validity.valid){day=v;renderTasks()}});
 $("day").addEventListener("blur",e=>{e.target.value=day});
 
-function completion(d){const ts=tasksFor(d);if(!ts.length)return null;const done=(checks[d]&&checks[d].done)||{};return ts.filter(t=>done[t.id]).length/ts.length}
+function completion(d,c){const ts=c?tasksCat(d,c):tasksFor(d);if(!ts.length)return null;const done=(checks[d]&&checks[d].done)||{};return ts.filter(t=>done[t.id]).length/ts.length}
 
 /* ---------- цифры ---------- */
 function sum(rows,k){return rows.reduce((a,r)=>a+(+r[k]||0),0)}
@@ -571,8 +578,8 @@ function renderTiles(){
   if(!A.length){[P,C].forEach(x=>{const p=document.createElement("p");p.className="meta";p.textContent=from>daily[daily.length-1].date?"Данных за этот день ещё нет: цифры за сегодня появятся в 21:30.":daily.length&&to<daily[0].date?"Дневные данные по рекламе есть с "+ddmm(daily[0].date)+"."+daily[0].date.slice(0,4)+".":"Нет данных за этот период.";$(x.id).appendChild(p)});return}
   const m=(rows,f,t)=>{const s=sum(rows,"spend"),lt=rows.reduce((a,r)=>a+leadsT(r),0),rec=sum(rows,"rec"),sale=sum(rows,"sale"),R=reelsIn(f,t);
     return {spend:s,lt,cpl:div(s,lt),rec,cpr:div(s,rec),came:sum(rows,"came"),sale,cps:div(s,sale),newads:sum(rows,"new_ads"),
-      reels:sum(rows,"reels"),stories:sum(rows,"stories"),reach:sum(rows,"reach"),fol:sum(rows,"followers"),lo:sum(rows,"leads_org"),
-      views:avgOf(R,"views"),watch:avgOf(R,"watch_s"),skip:avgOf(R,"skip")}};
+      reels:sum(rows,"reels"),stories:sum(rows,"stories"),posts:sum(rows,"posts"),lo:sum(rows,"leads_org"),
+      likes:R.reduce((x,r)=>x+(+r.likes||0),0),comm:R.reduce((x,r)=>x+(+r.comments||0),0),lpr:avgOf(R,"likes"),cpr2:avgOf(R,"comments")}};
   const a=m(A,from,to), b=m(B,pfrom,pto);
   const tile=(host,[k,f,u,d,good])=>{
     const t=el("div","tile");t.appendChild(el("div","k",k));
@@ -589,11 +596,10 @@ function renderTiles(){
     t.appendChild(dd);host.appendChild(t)};
   [["Расход","spend","$",0,0],["Лиды таргета","lt","",0,1],["CPL таргета","cpl","$",2,-1],["Записи на пробный","rec","",0,1],
    ["$ на запись","cpr","$",1,-1],["Пришли / продажи","came","",0,1],["$ на продажу","cps","$",0,-1],["Новые креативы","newads","",0,1]].forEach(x=>tile($("tiles"),x));
-  const ig=proj==="ps"||reels.length||a.fol;
-  [["Рилсы","reels","",0,1],["Сторис","stories","",0,1],["Охват Instagram","reach","",0,1],["Подписчики +","fol","",0,1],
-   [proj==="ps"?"Лиды из органики":"Лиды из органики (нет данных)","lo","",0,1],["Ср. просмотры рилса","views","",0,1],["Ср. время просмотра","watch","s",1,1],["Уход за 3 с","skip","%",0,-1]]
+  [["Рилсы","reels","",0,1],["Сторис","stories","",0,1],["Посты в ленте","posts","",0,1],["Лиды из органики","lo","",0,1],
+   ["Лайки на рилсы","likes","",0,1],["Комментарии на рилсы","comm","",0,1],["Лайков на 1 рилс","lpr","",0,1],["Комментариев на 1 рилс","cpr2","",1,1]]
    .forEach(x=>{if(proj==="yq"&&x[1]==="lo"){const t=el("div","tile");t.append(el("div","k","Лиды из органики"),el("div","v","—"),el("div","d","у Yqylas не размечены"));$("tiles-c").appendChild(t)}else tile($("tiles-c"),x)});
-  if(!ig)$("tiles-c").appendChild(el("p","meta","Instagram этого проекта не подключён к аналитике."));
+  if(igFirstStory&&from<igFirstStory)$("tiles-c").appendChild(el("p","meta","Сторис Instagram показывает только сутки — они считаются с "+ddmm(igFirstStory)+", когда начался сбор."));
 }
 function weeksData(){
   const W={};
@@ -601,8 +607,8 @@ function weeksData(){
   return Object.keys(W).sort().reverse().slice(0,8).map(w=>{const rows=W[w];const s=sum(rows,"spend"),lt=rows.reduce((a,r)=>a+leadsT(r),0);
     const days=[0,1,2,3,4].map(i=>addDays(w,i)).filter(d=>d<=astanaToday()), comp=days.map(completion).filter(v=>v!=null);
     return {w,days:rows.length,spend:s,lt,lo:sum(rows,"leads_org"),cpl:div(s,lt),rec:sum(rows,"rec"),cpr:div(s,sum(rows,"rec")),came:sum(rows,"came"),sale:sum(rows,"sale"),
-      reels:sum(rows,"reels"),stories:sum(rows,"stories"),newads:sum(rows,"new_ads"),fol:sum(rows,"followers"),reach:sum(rows,"reach"),
-      rv:avgOf(reelsIn(w,addDays(w,6)),"views"),rw:avgOf(reelsIn(w,addDays(w,6)),"watch_s"),rs:avgOf(reelsIn(w,addDays(w,6)),"skip"),tasks:comp.length?comp.reduce((a,b)=>a+b,0)/comp.length:null}});
+      reels:sum(rows,"reels"),stories:sum(rows,"stories"),posts:sum(rows,"posts"),newads:sum(rows,"new_ads"),
+      lk:reelsIn(w,addDays(w,6)).reduce((a,r)=>a+(+r.likes||0),0),cm:reelsIn(w,addDays(w,6)).reduce((a,r)=>a+(+r.comments||0),0),lpr:avgOf(reelsIn(w,addDays(w,6)),"likes"),tasks:comp.length?comp.reduce((a,b)=>a+b,0)/comp.length:null}});
 }
 function weekTable(t,H,rowsFn){
   t.textContent="";const W=weeksData(); if(!W.length){t.textContent="Нет данных.";return}
@@ -616,10 +622,9 @@ function weekTable(t,H,rowsFn){
 function renderWeeks(){
   weekTable($("weeks-table"),["Неделя","Расход $","Лиды таргет","CPL $","Записи","$ запись","Пришли","Продажи","$ продажа","Новые креативы"],
     x=>[[fmt(x.spend)],[fmt(x.lt)],[fmt(x.cpl,2)],[fmt(x.rec)],[fmt(x.cpr,1)],[fmt(x.came)],[fmt(x.sale)],[fmt(div(x.spend,x.sale),0)],[x.newads,x.days===7?(x.newads>=3?"plan-ok":"plan-low"):""]]);
-  const noig=proj==="yq"&&!reels.length;
-  weekTable($("weeks-c-table"),["Неделя","Рилсы","Сторис","Охват","Подписчики +","Лиды органика","Ср. просмотры рилса","Ср. время, с","Уход за 3 с"],
-    x=>[[noig?"—":x.reels,!noig&&x.days===7?(x.reels>=5?"plan-ok":"plan-low"):""],[x.stories?fmt(x.stories):"—"],[x.reach?fmt(x.reach):"—"],[x.fol?fmt(x.fol):"—"],
-        [proj==="yq"?"—":fmt(x.lo)],[x.rv!=null?fmt(x.rv):"—"],[x.rw!=null?fmt(x.rw,1):"—"],[x.rs!=null?pct(x.rs):"—",x.rs==null?"":x.rs<0.5?"plan-ok":x.rs>0.6?"plan-low":""]]);
+  weekTable($("weeks-c-table"),["Неделя","Рилсы","Сторис","Посты","Лайки на рилсы","Комментарии","Лайков на 1 рилс","Лиды органика"],
+    x=>[[x.reels,x.days===7?(x.reels>=5?"plan-ok":"plan-low"):""],[igFirstStory&&addDays(x.w,6)>=igFirstStory?fmt(x.stories):"—"],[fmt(x.posts)],[fmt(x.lk)],[fmt(x.cm)],[x.lpr!=null?fmt(x.lpr):"—"],
+        [proj==="yq"?"—":fmt(x.lo)]]);
 }
 
 /* ---------- графики (SVG по ширине карточки) ---------- */
@@ -665,7 +670,7 @@ function renderRecChart(){
 }
 function renderTaskChart(){
   const days=[];for(let i=29;i>=0;i--){const s=addDays(astanaToday(),-i);if(weekday(s)<=5)days.push(s)}
-  const d=days.map(s=>{const c=completion(s);return {x:ddmm(s),vals:[c==null?0:c*100],tip:ddmm(s)+": "+(c==null?"нет задач":pct(c))}});
+  const cc=curCat();$("tasks-ch-title").textContent="Выполнение задач по дням · "+CATN[cc];const d=days.map(s=>{const c=completion(s,cc);return {x:ddmm(s),vals:[c==null?0:c*100],tip:ddmm(s)+": "+(c==null?"нет задач":pct(c))}});
   bars($("ch-tasks"),d,{colors:["--accent"],max:100,target:80,label:"Выполнение задач по дням, %",fmtTick:v=>fmt(v)+"%"});
 }
 function renderContentChart(){
@@ -674,8 +679,8 @@ function renderContentChart(){
   if(d.length) bars($("ch-content"),d,{colors:["--accent"],target:5,max:6,label:"Рилсы по неделям",labels:x=>String(x.vals[0]||"")}); else $("ch-content").textContent="Нет данных.";
   const a=W.map(x=>({x:ddmm(x.w),vals:[x.newads],tip:ddmm(x.w)+": новых креативов "+x.newads+(x.days<7?" · неделя не полная":"")}));
   if(a.length) bars($("ch-ads"),a,{colors:["--org"],target:3,max:4,label:"Новые креативы по неделям",labels:x=>String(x.vals[0]||"")}); else $("ch-ads").textContent="Нет данных.";
-  const r=daily.slice(-30).map(x=>({x:ddmm(x.date),vals:[+x.reach||0],tip:ddmm(x.date)+": охват "+fmt(+x.reach||0)+(x.followers!=null?" · подписчики +"+fmt(+x.followers):"")}));
-  if(r.some(x=>x.vals[0])) bars($("ch-reach"),r,{colors:["--org"],label:"Охват Instagram по дням"}); else $("ch-reach").textContent="Нет данных.";
+  const r=reels.filter(x=>x.date>=addDays(astanaToday(),-29)).slice().reverse().map(x=>({x:ddmm(x.date),vals:[+x.likes||0,+x.comments||0],tip:ddmm(x.date)+": "+reelName(x).slice(0,40)+" — лайков "+fmt(x.likes)+", комментариев "+fmt(x.comments)}));
+  if(r.length) bars($("ch-reach"),r,{stack:true,colors:["--accent","--org"],label:"Лайки и комментарии на рилсы"}); else $("ch-reach").textContent="Рилсов за 30 дней нет.";
   const sp=daily.slice(-30).map(x=>({x:ddmm(x.date),vals:[+x.spend||0],tip:ddmm(x.date)+": $"+fmt(+x.spend||0)+" · лидов таргета "+leadsT(x)}));
   if(sp.length) bars($("ch-spend"),sp,{colors:["--accent"],label:"Расход по дням"}); else $("ch-spend").textContent="Нет данных.";
 }
@@ -702,44 +707,38 @@ function renderCreativesStatic(){
 }
 function renderReelsTable(){
   const t=$("reels-table");t.textContent="";
-  if(!reels.length){t.textContent=proj==="yq"?"Instagram Yqylas ещё не подключён к аналитике — рилсы появятся после подключения.":"Нет данных.";return}
-  const H=["Дата","Рилс","Просмотры","Уход за 3 с","Ср. просмотр, с","Сохр.","Репосты"];
-  const th=document.createElement("thead"),tr=document.createElement("tr");H.forEach(h=>{const c=document.createElement("th");c.textContent=h;tr.appendChild(c)});th.appendChild(tr);t.appendChild(th);
+  if(!reels.length){t.textContent="Нет данных.";return}
+  const H=["Дата","Рилс","Лайки","Комментарии"];
+  const th=document.createElement("thead"),tr=document.createElement("tr");H.forEach(h=>tr.appendChild(el("th",null,h)));th.appendChild(tr);t.appendChild(th);
   const tb=document.createElement("tbody");
-  reels.forEach(r=>{const tr=document.createElement("tr");
-    const d=document.createElement("td");d.textContent=ddmm(r.date);tr.appendChild(d);
-    const n=document.createElement("td");n.className="wrap";const a=document.createElement("a");a.href=r.url||"#";a.target="_blank";a.rel="noopener";a.textContent=r.caption&&r.caption!=="@pianosoul.kz"?r.caption:"без подписи";n.appendChild(a);tr.appendChild(n);
-    const sk=r.skip==null?null:+r.skip;
-    [fmt(r.views)].forEach(v=>{const c=document.createElement("td");c.textContent=v;tr.appendChild(c)});
-    const s=document.createElement("td");if(sk!=null){const ch=document.createElement("span");ch.className="chip "+(sk<0.5?"good":sk<=0.6?"warn":"bad");ch.textContent=pct(sk);s.appendChild(ch)}else s.textContent="—";tr.appendChild(s);
-    [fmt(r.watch_s,1),r.saves,r.shares].forEach(v=>{const c=document.createElement("td");c.textContent=v;tr.appendChild(c)});
-    tb.appendChild(tr)});
+  reels.filter(r=>r.date>=addDays(astanaToday(),-29)).forEach(r=>{const tr=document.createElement("tr");
+    tr.appendChild(el("td",null,ddmm(r.date)));
+    const n=el("td","wrap");const a=el("a",null,reelName(r));a.href=r.url||"#";a.target="_blank";a.rel="noopener";n.appendChild(a);tr.appendChild(n);
+    const lk=el("td");const ch=el("span","chip "+({good:"good",warn:"mute",bad:"bad"}[reelCls(r)]||"mute"),fmt(r.likes));lk.appendChild(ch);tr.appendChild(lk);
+    tr.appendChild(el("td",null,fmt(r.comments)));tb.appendChild(tr)});
   t.appendChild(tb);
 }
-
 function shortN(v){v=+v||0;return v>=1000?(v/1000).toLocaleString("ru-RU",{maximumFractionDigits:1})+"K":String(Math.round(v))}
-function reelCls(r){const k=r.skip==null?null:+r.skip;return k==null?"na":k<0.5?"good":k<=0.6?"warn":"bad"}
-function reelName(r){return r.caption&&!/^@\w/.test(r.caption)?r.caption:"без подписи"}
+function reelMed(){return median(reels.filter(r=>r.date>=addDays(astanaToday(),-89)).map(r=>+r.likes||0))}
+function reelCls(r){const m=reelMed(),v=+r.likes||0;if(!m)return "warn";return v>=1.3*m?"good":v<=0.7*m?"bad":"warn"}
+function reelName(r){const c=String(r.caption||"").replace(/@\S+/g,"").trim();return c||"без подписи"}
 let reelSel=null, reelsView="cal";
 function reelVerdict(r){
-  const k=r.skip==null?null:+r.skip,w=+r.watch_s||0,vs=avgOf(reels,"views"),out=[];
-  if(k!=null)out.push(k<0.5?"Хук сильный: в первые 3 с ушли только "+pct(k)+".":k<=0.6?"Хук средний: за 3 с ушли "+pct(k)+". Попробуйте начать с результата или вопроса.":"Хук слабый: за 3 с ушли "+pct(k)+". Первую секунду надо переснять или перемонтировать.");
-  if(w)out.push(w>=10?"Досматривают хорошо: в среднем "+fmt(w,1)+" с.":"Смотрят в среднем "+fmt(w,1)+" с — середина провисает, сократите ролик или добавьте смену кадра каждые 2–3 с.");
-  if(vs&&r.views)out.push(r.views>=vs*1.3?"Просмотров на "+fmt((r.views/vs-1)*100,0)+"% больше среднего — формат стоит повторить.":r.views<=vs*0.7?"Просмотров на "+fmt((1-r.views/vs)*100,0)+"% меньше среднего.":"Просмотры на уровне среднего.");
-  if((+r.shares||0)+(+r.saves||0)>=10)out.push("Много сохранений и репостов — тема цепляет, сделайте продолжение.");
+  const m=reelMed(),cm=median(reels.map(x=>+x.comments||0)),out=[];
+  if(m)out.push((+r.likes||0)>=1.3*m?"Лайков на "+fmt(((+r.likes||0)/m-1)*100,0)+"% больше обычного рилса — тему и подачу стоит повторить.":(+r.likes||0)<=0.7*m?"Лайков на "+fmt((1-(+r.likes||0)/m)*100,0)+"% меньше обычного — проверьте первые секунды и тему.":"Лайков примерно как у обычного рилса.");
+  if((+r.comments||0)>=Math.max(5,2*cm))out.push("Много комментариев — ролик вызывает разговор, ответьте всем и сделайте продолжение.");
   return out.join(" ");
 }
 function renderReels(){
   const sumEl=$("reels-sum");
-  if(!reels.length){sumEl.textContent=proj==="yq"?"Instagram Yqylas пока без данных по рилсам":"нет данных";$("reels-cal").textContent="";$("reels-detail").textContent="";renderReelsTable();return}
-  const best=reels.slice().sort((a,b)=>(+b.watch_s||0)-(+a.watch_s||0))[0];
-  const good=reels.filter(r=>reelCls(r)==="good").length,bad=reels.filter(r=>reelCls(r)==="bad").length;
-  sumEl.textContent=reels.length+" рилсов · ср. просмотры "+fmt(avgOf(reels,"views"))+" · сильный хук "+good+", слабый "+bad+" · лучший по досмотру: "+reelName(best).slice(0,40)+(reelName(best).length>40?"…":"");
+  const R30=reels.filter(r=>r.date>=addDays(astanaToday(),-29));
+  if(!R30.length){sumEl.textContent="за 30 дней рилсов нет";$("reels-cal").textContent="";$("reels-detail").textContent="";renderReelsTable();return}
+  const best=R30.slice().sort((a,b)=>(+b.likes||0)-(+a.likes||0))[0];
+  sumEl.textContent=R30.length+" рилсов · в среднем "+fmt(avgOf(R30,"likes"))+" лайков и "+fmt(avgOf(R30,"comments"),1)+" комментария · лучший: "+reelName(best).slice(0,40)+(reelName(best).length>40?"…":"")+" ("+fmt(best.likes)+")";
   renderReelsTable();
-  // календарь
   const cal=$("reels-cal");cal.textContent="";
   const today=astanaToday(),start=addDays(today,-29),first=monday(start),byDay={};
-  reels.forEach(r=>{(byDay[r.date]=byDay[r.date]||[]).push(r)});
+  R30.forEach(r=>{(byDay[r.date]=byDay[r.date]||[]).push(r)});
   const g=el("div","cal");
   ["Пн","Вт","Ср","Чт","Пт","Сб","Вс","Неделя"].forEach(h=>g.appendChild(el("div","hd",h)));
   for(let w=first;w<=today;w=addDays(w,7)){
@@ -749,8 +748,8 @@ function renderReels(){
       if(inRange&&i<5&&!list.length&&d<today)c.classList.add("miss");
       c.appendChild(el("div","dn",d.slice(8,10)+"."+d.slice(5,7)));
       list.forEach(r=>{cnt++;const b=el("button","r "+reelCls(r));b.type="button";
-        b.title=reelName(r)+" — "+fmt(r.views)+" просмотров, уход за 3 с "+pct(r.skip);
-        b.textContent=shortN(r.views);const sm=el("small",null,r.watch_s!=null?fmt(r.watch_s,1)+" с":"");b.appendChild(sm);
+        b.title=reelName(r)+" — лайков "+fmt(r.likes)+", комментариев "+fmt(r.comments);
+        b.textContent="♥ "+shortN(r.likes);b.appendChild(el("small",null,"💬 "+fmt(r.comments)));
         if(reelSel===r.url+r.date)b.classList.add("sel");
         b.addEventListener("click",()=>{reelSel=reelSel===r.url+r.date?null:r.url+r.date;renderReels()});
         c.appendChild(b)});
@@ -759,12 +758,11 @@ function renderReels(){
     wk.appendChild(document.createTextNode(cnt+"/5"));wk.appendChild(el("small",null,full?"рилсов":"идёт"));g.appendChild(wk);
   }
   cal.appendChild(g);
-  // разбор
   const det=$("reels-detail");det.textContent="";
-  const r=reels.find(x=>x.url+x.date===reelSel);
+  const r=R30.find(x=>x.url+x.date===reelSel);
   if(r){const box=el("div","rdet");
     const cap=el("div","cap");const a=el("a",null,reelName(r));a.href=r.url||"#";a.target="_blank";a.rel="noopener";cap.append(ddmm(r.date)+" · ",a);box.appendChild(cap);
-    const nums=el("div","nums");[["Просмотры",fmt(r.views)],["Охват",fmt(r.reach)],["Уход за 3 с",pct(r.skip)],["Ср. просмотр",r.watch_s!=null?fmt(r.watch_s,1)+" с":"—"],["Сохранения",fmt(r.saves)],["Репосты",fmt(r.shares)]]
+    const nums=el("div","nums");[["Лайки",fmt(r.likes)],["Комментарии",fmt(r.comments)],["Обычно лайков",fmt(reelMed())]]
       .forEach(([k,v])=>{const d=el("div",null,k);d.appendChild(el("b",null,v));nums.appendChild(d)});
     box.appendChild(nums);box.appendChild(el("div",null,reelVerdict(r)));det.appendChild(box)}
   $("reels-cal").hidden=reelsView!=="cal";$("reels-detail").hidden=reelsView!=="cal";$("reels-list").hidden=reelsView!=="list";
@@ -1113,21 +1111,22 @@ function renderStrategy(){
 let tab="summary", sumMode="week", sumKey=null;
 let sub="perf";try{sub=localStorage.getItem("ps_sub")==="content"?"content":"perf"}catch(e){}
 function showTab(t){
+  if(t==="marketing")t=sub==="content"?"content":"performance";
   if(t==="performance"||t==="content"){sub=t==="content"?"content":"perf";t="marketing"}
   tab=["summary","marketing","sales","strategy"].includes(t)?t:"summary";
-  document.querySelectorAll("section[data-tab]").forEach(x=>x.hidden=x.dataset.tab!==tab||(x.dataset.sub&&x.dataset.sub!==sub));
-  document.querySelectorAll(".subnav button").forEach(b=>b.classList.toggle("on",b.dataset.sub===sub));
-  $("sub-meta").textContent=sub==="perf"?"реклама, лиды, записи, креативы":"рилсы, сторис, охват";
+  document.querySelectorAll("section[data-tab]").forEach(x=>x.hidden=x.id==="today"?!(tab==="marketing"||tab==="summary"):(x.dataset.tab!==tab||(x.dataset.sub&&x.dataset.sub!==sub)));
+  placeTasks();
   try{localStorage.setItem("ps_sub",sub)}catch(e){}
-  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
-  try{const h=tab==="marketing"?(sub==="content"?"content":"performance"):tab;if(location.hash!=="#"+h)history.replaceState(null,"","#"+h)}catch(e){}
+  const tb=tab==="marketing"?(sub==="content"?"content":"performance"):tab;
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tb));
+  try{if(location.hash!=="#"+tb)history.replaceState(null,"","#"+tb)}catch(e){}
   if(!PAY)return;
-  if(tab==="marketing"){renderLeadsChart();renderRecChart();renderTaskChart();renderContentChart()}
+  editing=null;renderTasks();renderTaskChart();
+  if(tab==="marketing"){renderLeadsChart();renderRecChart();renderContentChart()}
   if(tab==="sales")renderSales();
   if(tab==="summary"){renderSummary();renderDash()}
   if(tab==="strategy")renderStrategy();
 }
-document.querySelectorAll(".subnav button").forEach(b=>b.addEventListener("click",()=>{sub=b.dataset.sub;showTab("marketing")}));
 document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
 window.addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
 document.querySelectorAll("#sum-seg button").forEach(b=>b.addEventListener("click",()=>{sumMode=b.dataset.v;sumKey=null;
@@ -1248,9 +1247,9 @@ function renderInsights(p,F,PL,FP){
   if(F.mktDays){const rp=5*F.mktDays/7;
     if(F.reels>=rp)good.push("Рилсы: "+fmt(F.reels)+" при плане "+fmt(rp)+".");else bad.push("Рилсы: "+fmt(F.reels)+" из "+fmt(rp)+" по плану.");
     const ap=3*F.mktDays/7;if(F.newads<ap*0.7)bad.push("Новых креативов: "+fmt(F.newads)+" при плане "+fmt(ap)+".")}
-  const R=(reels||[]).filter(r=>r.date>=p.from&&r.date<=p.to&&r.skip!=null);
-  if(R.length){const b=R.slice().sort((a,b)=>(+b.watch_s||0)-(+a.watch_s||0))[0];const cap=(b.caption||"").replace(/@\S+/g,"").trim();
-    if((+b.watch_s||0)>=8)good.push("Лучший рилс по удержанию: «"+(cap?cap.slice(0,45):"без подписи")+"» — смотрят в среднем "+fmt(b.watch_s,1)+" с, "+fmt(b.views)+" просмотров.")}
+  const R=(reels||[]).filter(r=>r.date>=p.from&&r.date<=p.to);
+  if(R.length){const b=R.slice().sort((a,b)=>(+b.likes||0)-(+a.likes||0))[0];
+    if((+b.likes||0)>0)good.push("Лучший рилс по лайкам: «"+reelName(b).slice(0,45)+"» — "+fmt(b.likes)+" лайков, "+fmt(b.comments)+" комментариев.")}
   if(F.tasks!=null){if(F.tasks>=0.8)good.push("Задачи маркетолога выполнены на "+pct(F.tasks)+".");else bad.push("Задачи маркетолога выполнены на "+pct(F.tasks)+" при цели 80%.")}
   if(F.hasCalls&&F.missed>0)bad.push("Пропущено входящих звонков: "+fmt(F.missed)+".");
   // креативы (окно последних 4 недель)
@@ -1372,7 +1371,12 @@ function useProj(k){
   if(!PAY)return; proj=k==="yq"&&PAY.yq?"yq":"ps";
   const d=proj==="yq"?PAY.yq:PAY;
   daily=((d.daily&&d.daily.rows)||[]).slice().sort((a,b)=>a.date<b.date?-1:1);
-  creatives=d.creatives||null; reels=(d.reels&&d.reels.rows)||[]; sales=d.sales||null;
+  creatives=d.creatives||null; sales=d.sales||null;
+  const IG=(d.ig&&d.ig.rows)||[];
+  const C={};IG.forEach(r=>{const x=C[r.d]||(C[r.d]={reels:0,stories:0,posts:0});x[r.t==="REELS"?"reels":r.t==="STORY"?"stories":"posts"]++});
+  daily.forEach(r=>{const x=C[r.date]||{reels:0,stories:0,posts:0};r.reels=x.reels;r.stories=x.stories;r.posts=x.posts});
+  reels=IG.filter(r=>r.t==="REELS").map(r=>({date:r.d,url:r.u,caption:r.c,likes:r.lk,comments:r.cm})).sort((a,b)=>a.date<b.date?1:-1);
+  igFirstStory=(IG.find(r=>r.t==="STORY")||{}).d||null;
   $("proj-name").textContent=proj==="yq"?"Yqylas Dombyra School":"PianoSoul";
   $("proj-sub").textContent=proj==="yq"?"домбыра мектебі":"школа фортепиано для взрослых";
   document.title=(proj==="yq"?"Yqylas Dombyra School":"PianoSoul")+" · кабинет";
