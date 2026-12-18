@@ -978,9 +978,9 @@ function renderCreatives(){
   D.rows.forEach(x=>{if(x.d<R.from||x.d>R.to)return;const a=g(x.k);a.sp+=x.sp;a.im+=x.im;a.cl+=x.cl;a.lp+=x.lp;a.fb+=x.fb;a.th+=x.th;
     if(x.v3!=null){a.v3+=x.v3;a.v3im+=x.im}a.kzt+=x.sp*(fxOf(x.d)||0)});
   if(crm){const known=new Set(Object.keys(D.ads));
-    PAY.crm_leads.rows.forEach(l=>{if(l.d<R.from||l.d>R.to||!l.u)return;if(!known.has(l.u)&&!G[l.u]){G[l.u]={k:l.u,name:l.u,sp:0,im:0,cl:0,lp:0,fb:0,v3:0,v3im:0,th:0,crm:0,rec:0,came:0,sale:0,rev:0,kzt:0,old:true}}
+    PAY.crm_leads.rows.forEach(l=>{if(l.d<R.from||l.d>R.to||!l.u)return;if(known.has(l.u)&&!G[l.u])g(l.u);if(!known.has(l.u)&&!G[l.u]){G[l.u]={k:l.u,name:l.u,sp:0,im:0,cl:0,lp:0,fb:0,v3:0,v3im:0,th:0,crm:0,rec:0,came:0,sale:0,rev:0,kzt:0,old:true}}
       const a=G[l.u];a.crm++;a.rec+=l.r;a.came+=l.c;a.sale+=l.s;a.rev+=l.p||0})}
-  let rows=Object.values(G).filter(a=>a.sp>=1||(a.old&&a.crm>=3));
+  let rows=Object.values(G).filter(a=>a.sp>=1||a.crm>=3);
   const first=D.rows.reduce((m,x)=>x.d<m?x.d:m,"9999");
   const cover=R.from<first?" Расход по креативам есть с "+ddmm(first)+"."+first.slice(0,4)+" — раньше видно только лиды из CRM.":"";
   if(!rows.length){t.textContent="Нет данных за этот период.";$("cr-period").textContent=perLabel(R)+"."+cover;return}
