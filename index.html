@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="proj" content="yq">
+<link rel="icon" href="favicon-yq.png" sizes="64x64" type="image/png">
+<link rel="icon" href="favicon-yq-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon-yq.png">
+<meta name="theme-color" content="#1d1a19">
+<title>Yqylas Dombyra School · кабинет</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Кабинет маркетолога: сверху задачи дня, ниже неделя к неделе, графики, креативы и рилсы. Одна колонка, карточки по ролям. */
+:root{
+  --bg:#f6f4f2; --surface:#ffffff; --ink:#1d1a19; --muted:#6f6763; --line:#e4dfdb;
+  --accent:#e2402f; --accent-soft:#fde8e4; --org:#3f6fb5; --org-soft:#e3ecf8;
+  --good:#1f8a4c; --good-soft:#e2f3e8; --warn:#b7791f; --warn-soft:#fbf0dc; --bad:#c2352a; --bad-soft:#fbe5e2;
+  --display:"Unbounded","Golos Text",system-ui,sans-serif; --body:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#151312; --surface:#1f1c1b; --ink:#f1ece9; --muted:#a59c97; --line:#35302e;
+    --accent:#ff6a55; --accent-soft:#3a1f1b; --org:#7ea8ea; --org-soft:#1d2a3d;
+    --good:#4cc47f; --good-soft:#163323; --warn:#e3a94a; --warn-soft:#3a2e17; --bad:#ff7b6e; --bad-soft:#3d1e1b;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#151312; --surface:#1f1c1b; --ink:#f1ece9; --muted:#a59c97; --line:#35302e;
+  --accent:#ff6a55; --accent-soft:#3a1f1b; --org:#7ea8ea; --org-soft:#1d2a3d;
+  --good:#4cc47f; --good-soft:#163323; --warn:#e3a94a; --warn-soft:#3a2e17; --bad:#ff7b6e; --bad-soft:#3d1e1b;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(22px,4vw,30px);margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1 span{color:var(--accent)}
+h2{font-family:var(--display);font-weight:500;font-size:17px;margin:0 0 12px;text-wrap:balance}
+.meta{color:var(--muted);font-size:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+.status{padding:10px 12px;border-radius:10px;background:var(--warn-soft);color:var(--ink);font-size:14px}
+.status[hidden]{display:none}
+
+/* задачи */
+.today{display:grid;gap:16px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+@media (max-width:760px){.today{grid-template-columns:minmax(0,1fr)}}
+.dayhead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.dayhead h2{margin:0}
+.daynav{display:flex;gap:6px;align-items:center}
+.daynav button,.daynav input{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:5px 9px}
+.daynav button{cursor:pointer}
+.daynav button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.progress{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 12px}
+.progress i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+@media (prefers-reduced-motion:reduce){.progress i{transition:none}}
+.group{margin:12px 0 4px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.task{display:grid;grid-template-columns:22px 92px 1fr auto;gap:8px;align-items:start;padding:7px 0;border-top:1px solid var(--line)}
+.task:first-of-type{border-top:0}
+.task input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--accent);cursor:pointer}
+.task label{cursor:pointer}
+.task .right{display:flex;gap:6px;align-items:center}
+.del{border:0;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:0 4px;border-radius:6px}
+.del:hover{color:var(--bad);background:var(--bad-soft)}
+.inp{font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0}
+.addrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.addrow .inp{flex:1 1 180px}
+.erow{display:flex;gap:6px;align-items:center;padding:4px 0}
+.erow .time{width:84px;flex:none}.erow .grow{flex:1 1 auto}
+.btn{font:inherit;font-size:14px;font-weight:600;padding:7px 14px;border:0;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer}
+.btn.ghost{background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:500;margin-top:6px}
+.task .t{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;padding-top:1px}
+.task.done label{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.pill{font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px;white-space:nowrap}
+.pill.ps{background:var(--accent-soft);color:var(--accent)}
+.pill.yq{background:var(--org-soft);color:var(--org)}
+.pill.wk{background:var(--warn-soft);color:var(--warn)}
+@media (max-width:460px){.task{grid-template-columns:22px 1fr auto}.task .t{display:none}.erow{flex-wrap:wrap}.erow .grow{flex-basis:100%;order:-1}}
+
+/* цифры */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.tile .k{font-size:12px;color:var(--muted)}
+.tile .v{font-family:var(--display);font-size:20px;font-weight:500;font-variant-numeric:tabular-nums;margin-top:2px}
+.tile .d{font-size:12px;margin-top:2px;font-variant-numeric:tabular-nums}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{font:inherit;font-size:13px;padding:5px 10px;border:0;background:var(--bg);color:var(--muted);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--accent);color:#fff}
+.projlink{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:7px 14px;background:var(--surface)}
+.projlink:hover{border-color:var(--ink)}
+.projlink img{border-radius:5px}
+.tiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:760px){.tiles.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.h3{font-size:14px;font-weight:600;margin:0 0 8px;color:var(--muted)}
+.fun{display:grid;gap:8px}
+.fun .r{display:grid;grid-template-columns:140px 1fr 70px;gap:8px;align-items:center;font-size:13px}
+.fun .bar{height:22px;border-radius:6px;background:var(--accent-soft);position:relative;overflow:hidden}
+.fun .bar i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:6px}
+.fun .cr{color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+@media (max-width:460px){.fun .r{grid-template-columns:100px 1fr 56px}}
+.sub{font-family:var(--body);font-size:14px;font-weight:500;color:var(--muted);letter-spacing:0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{font:inherit;font-weight:600;font-size:15px;padding:10px 16px;border:0;background:none;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+[data-tab][hidden]{display:none!important}
+table.pf td.bar{min-width:120px}
+.pbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;position:relative}
+.pbar i{position:absolute;inset:0 auto 0 0;border-radius:99px}
+.pbar i.good{background:var(--good)}.pbar i.warn{background:var(--warn)}.pbar i.bad{background:var(--bad)}
+tr.grp td{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--bg);padding-top:10px}
+.insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+@media (max-width:860px){.insights{grid-template-columns:minmax(0,1fr)}}
+.ins{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.ins h3{margin:0 0 8px;font-size:14px}
+.ins.good h3{color:var(--good)}.ins.bad h3{color:var(--bad)}.ins.next h3{color:var(--accent)}
+.ins ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px}
+.ins li::marker{color:var(--muted)}
+.up{color:var(--good)} .down{color:var(--bad)} .flat{color:var(--muted)}
+
+/* таблицы */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--muted);font-size:12px}
+th:first-child,td:first-child{text-align:left}
+td.wrap{white-space:normal;min-width:200px;text-align:left}
+td.verd{white-space:normal;min-width:170px;max-width:260px;text-align:left}
+td.verd .why{display:block;font-size:12px;color:var(--muted);margin-top:3px;line-height:1.3}
+td.name{white-space:normal;min-width:120px;max-width:200px}
+td.name .nm{display:block;font-weight:600;margin-bottom:3px}
+td.name .why{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.3}
+table.fit,table.strat{font-size:12.5px}
+table.fit th,table.strat th{white-space:normal;vertical-align:bottom;line-height:1.25}
+table.fit th,table.fit td,table.strat th,table.strat td{padding:6px 5px}
+@media(max-width:700px){table.fit,table.strat{font-size:12px}}
+.per{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.pnav{display:flex;align-items:center;gap:4px}
+.pnav button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:4px 9px;cursor:pointer}
+.pnav button:disabled{opacity:.35;cursor:default}
+.plabel{font-size:13.5px;min-width:150px;text-align:center;font-weight:500}
+.pcustom{display:flex;gap:4px;align-items:center}
+.pcustom .inp{padding:4px 6px;font-size:13px}
+.pcustom[hidden]{display:none}
+.fxnote{font-size:12px;color:var(--muted);margin-top:8px}
+table.strat td.cur{background:var(--accent-soft)}
+.yrsel{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+tbody tr:hover{background:var(--bg)}
+tr.sel td{background:var(--accent-soft)}
+.chip{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px}
+.chip.good{background:var(--good-soft);color:var(--good)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.mute{background:var(--line);color:var(--muted)}
+.plan-ok{color:var(--good);font-weight:600}.plan-low{color:var(--bad);font-weight:600}
+a{color:var(--accent)}
+
+/* графики */
+.charts{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:760px){.charts{grid-template-columns:minmax(0,1fr)}}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:6px}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:6px 8px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .1s;z-index:2}
+.tip.on{opacity:1}
+
+.gate{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.gate[hidden]{display:none}
+.gate form{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;width:100%;max-width:360px;display:grid;gap:12px}
+.gate h1{font-size:22px}
+.gate input[type=password]{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.gate button{font:inherit;font-weight:600;padding:11px;border:0;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer}
+.gate .err{color:var(--bad);font-size:13px;min-height:18px}
+.gate label.rem{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.plan textarea,.plan input[type=url]{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px}
+.plan textarea{min-height:220px;resize:vertical;line-height:1.5}
+.plan label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.plan .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.btn{font:inherit;font-weight:600;padding:9px 16px;border:0;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.fb{margin-top:16px;border:1px solid var(--line);border-left:4px solid var(--org);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.fb h3{margin:0 0 4px;font-size:14px;color:var(--org)}
+.fb .body{font-size:14px}
+.fb .body h4{margin:12px 0 4px;font-size:14px}
+.fb .body ul{margin:4px 0;padding-left:18px;display:grid;gap:4px}
+.fb .body p{margin:6px 0}
+.fb.stale{border-left-color:var(--warn)}
+.subnav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.subnav button{font:inherit;font-weight:600;font-size:14px;padding:8px 16px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--muted);cursor:pointer}
+.subnav button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.subnav .meta{margin-left:4px}
+.tiles.kp{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:760px){.tiles.kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rhead{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer}
+.rhead h2{margin:0 0 2px}
+.rhead .caret{font-size:18px;color:var(--muted);transition:transform .2s}
+.rhead[aria-expanded="true"] .caret{transform:rotate(180deg)}
+.rhead:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:8px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(44px,.7fr);gap:6px;margin-top:12px}
+.cal .hd{font-size:11px;font-weight:600;color:var(--muted);text-align:center;text-transform:uppercase;letter-spacing:.04em}
+.cal .c{min-height:76px;border:1px solid var(--line);border-radius:10px;padding:5px;background:var(--bg);display:flex;flex-direction:column;gap:4px}
+.cal .c.out{opacity:.35}
+.cal .c.miss{border:1.5px dashed var(--bad)}
+.cal .c.we{background:transparent}
+.cal .c.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.cal .dn{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cal .r{all:unset;box-sizing:border-box;display:block;border-radius:7px;padding:4px 5px;font-size:12px;font-weight:600;color:#fff;cursor:pointer;font-variant-numeric:tabular-nums;line-height:1.2;text-align:center}
+.cal .r small{display:block;font-weight:500;font-size:10.5px;opacity:.9}
+.cal .r.good{background:var(--good)}.cal .r.warn{background:var(--warn)}.cal .r.bad{background:var(--bad)}.cal .r.na{background:var(--muted)}
+.cal .r.sel{outline:2px solid var(--ink);outline-offset:1px}
+.cal .r:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.cal .wk{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.cal .wk small{font-weight:500;font-size:10.5px;color:var(--muted)}
+.cal .wk.ok{color:var(--good)}.cal .wk.low{color:var(--bad)}
+.rdet{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);display:grid;gap:8px}
+.rdet .cap{font-weight:600}
+.rdet .nums{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media (max-width:620px){.rdet .nums{grid-template-columns:repeat(3,minmax(0,1fr))}.cal{gap:3px}.cal .c{min-height:60px;padding:3px}.cal .r{padding:3px 2px;font-size:11px}.cal .r small{display:none}}
+.rdet .nums div{font-size:12px;color:var(--muted)}.rdet .nums b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="gate" id="gate">
+  <form id="gate-form" autocomplete="on">
+    <h1 id="gate-title">Yqylas Dombyra School</h1><div class="meta" id="gate-sub">кабинет маркетинга и продаж</div>
+    <label for="pw" class="meta">Пароль</label>
+    <input type="password" id="pw" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+    <label class="rem"><input type="checkbox" id="showpw"> Показать пароль</label>
+    <label class="rem"><input type="checkbox" id="remember" checked> Запомнить на этом устройстве</label>
+    <button type="submit" id="gate-btn">Открыть</button>
+    <div class="err" id="gate-err" role="alert"></div>
+  </form>
+</div>
+<div class="wrap">
+  <header>
+    <h1><span id="proj-name">Yqylas Dombyra School</span> <small id="proj-sub" class="sub">домбыра мектебі</small></h1>
+    <span id="proj-link" hidden style="display:none"></span>
+    <div class="meta" id="updated">Данные загружаются…</div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Разделы"><button type="button" data-tab="summary" class="on">Общий</button><button type="button" data-tab="marketing">Маркетинг</button><button type="button" data-tab="sales">Продажи</button><button type="button" data-tab="strategy">Стратегия</button></nav>
+  <div class="status" id="status" hidden></div>
+
+  <section class="card" id="dash" data-tab="summary">
+    <div class="dayhead"><h2>Окупаемость маркетинга</h2><div data-per></div></div>
+    <div class="meta" id="dash-meta"></div>
+    <div class="tiles kp" id="dash-tiles"></div>
+    <div class="fxnote" id="dash-fx"></div>
+    <h3 class="h3" style="margin-top:14px" id="dash-wk-title">По неделям</h3>
+    <div class="scroll"><table id="dash-weeks"></table></div>
+    <p class="note">ROMI = (выручка − расход на рекламу в тенге) ÷ расход. Доля рекламы — расход на рекламу ÷ выручка. Выручка с пробного — выручка ÷ проведённые пробные уроки за тот же период. Выручка — вся выручка школы из РНП, включая продления: отдельно продления в тенге РНП не ведёт.</p>
+  </section>
+
+  <section class="card" id="summary" data-tab="summary">
+    <div class="dayhead"><h2 id="sum-title">План-факт</h2>
+      <div class="daynav"><div class="seg" id="sum-seg" role="group" aria-label="Разрез"><button type="button" data-v="week" class="on">Неделя</button><button type="button" data-v="month">Месяц</button></div>
+        <select class="inp" id="sum-period" aria-label="Период"></select></div></div>
+    <div class="meta" id="sum-meta"></div>
+    <div class="scroll"><table id="sum-table" class="pf"></table></div>
+    <div class="insights">
+      <div class="ins good"><h3>Что получилось</h3><ul id="ins-good"></ul></div>
+      <div class="ins bad"><h3>Где не дожали</h3><ul id="ins-bad"></ul></div>
+      <div class="ins next"><h3 id="ins-next-title">Что сделать на следующей неделе</h3><ul id="ins-next"></ul></div>
+    </div>
+    <p class="note">План периода — месячный план из РНП, разделённый по дням. Для текущего периода план считается до сегодняшнего дня. Выводы собираются автоматически по цифрам периода.</p>
+  </section>
+
+  <section class="today" id="today" data-tab="marketing">
+    <div class="card" id="tasks-card">
+      <div class="dayhead">
+        <h2 id="day-title">Задачи дня</h2>
+        <div class="daynav">
+          <button type="button" id="edit-tasks" hidden>Изменить список</button>
+          <button type="button" id="prev-day" aria-label="Предыдущий день">←</button>
+          <input type="date" id="day" aria-label="Дата">
+          <button type="button" id="next-day" aria-label="Следующий день">→</button>
+        </div>
+      </div>
+      <div class="meta" id="day-progress-text">—</div>
+      <div class="progress" aria-hidden="true"><i id="day-progress" style="width:0"></i></div>
+      <div id="task-list"></div>
+      <p class="note" id="task-note">Галочки сохраняются сразу в Google Таблицу и видны Алишеру.</p>
+    </div>
+    <div class="card"><h2>Выполнение задач по дням</h2><div class="chart" id="ch-tasks"></div>
+      <p class="note">Пунктир — цель 80%. Будние дни за 30 дней.</p></div>
+  </section>
+
+  <section class="subnav" data-tab="marketing" aria-label="Направление">
+    <button type="button" data-sub="perf" class="on">Performance-маркетинг</button><button type="button" data-sub="content">Контент-маркетинг</button>
+    <span class="meta" id="sub-meta">реклама, лиды, записи, креативы</span>
+  </section>
+
+  <section class="card" id="kpi-card" data-tab="marketing" data-sub="perf">
+    <div class="dayhead"><h2 id="kpi-title">Последние 7 дней</h2><div data-per></div></div>
+    <div class="tiles kp" id="tiles"></div>
+    <p class="note">Стрелка — изменение к предыдущему такому же периоду. Записи, приходы и продажи — по дате события в CRM (PianoSoul — amoCRM, Yqylas — РНП), все источники. Неделя — с понедельника по воскресенье, месяц — календарный.</p>
+  </section>
+
+  <section class="card" id="weeks" data-tab="marketing" data-sub="perf">
+    <h2>Неделя к неделе · реклама</h2>
+    <div class="scroll"><table id="weeks-table"></table></div>
+    <p class="note">План: 3–5 новых креативов в неделю. CPL — расход на лиды таргета в CRM.</p>
+  </section>
+
+  <section class="charts" data-tab="marketing" data-sub="perf">
+    <div class="card"><h2>Лиды по дням</h2><div class="chart" id="ch-leads"></div>
+      <div class="legend" id="leads-legend"><span><b style="background:var(--accent)"></b><span id="lg-t">Таргет</span></span><span id="lg-o-wrap"><b style="background:var(--org)"></b>Органика</span></div></div>
+    <div class="card"><h2>Стоимость записи на пробный по неделям, $</h2><div class="chart" id="ch-rec"></div></div>
+    <div class="card"><h2>Новые креативы по неделям</h2><div class="chart" id="ch-ads"></div><p class="note">Пунктир — план 3 в неделю.</p></div>
+    <div class="card"><h2>Расход по дням, $</h2><div class="chart" id="ch-spend"></div></div>
+  </section>
+
+  <section class="card" id="kpi-c-card" data-tab="marketing" data-sub="content">
+    <div class="dayhead"><h2 id="kpi-c-title">Последние 7 дней</h2><div data-per></div></div>
+    <div class="tiles kp" id="tiles-c"></div>
+    <p class="note">Instagram: охват — сумма дневных охватов аккаунта. Просмотры и досмотры — по рилсам, опубликованным в периоде.</p>
+  </section>
+
+  <section class="card" id="weeks-c" data-tab="marketing" data-sub="content">
+    <h2>Неделя к неделе · контент</h2>
+    <div class="scroll"><table id="weeks-c-table"></table></div>
+    <p class="note">План: 5–6 рилсов в неделю. Уход за 3 с выше 60% — слабый хук.</p>
+  </section>
+
+  <section class="charts" data-tab="marketing" data-sub="content">
+    <div class="card"><h2>Рилсы по неделям</h2><div class="chart" id="ch-content"></div><p class="note">Пунктир — план 5 в неделю.</p></div>
+    <div class="card"><h2>Охват Instagram по дням</h2><div class="chart" id="ch-reach"></div></div>
+  </section>
+
+  <section class="card" id="strategy" data-tab="strategy">
+    <div class="dayhead"><h2>Стратегия: годы и месяцы</h2><div class="yrsel" id="st-years"></div></div>
+    <div class="meta" id="st-meta"></div>
+    <h3 class="h3">По годам</h3>
+    <div class="scroll"><table id="st-years-table" class="strat"></table></div>
+    <h3 class="h3" style="margin-top:16px" id="st-chart-title">Выручка по месяцам</h3>
+    <div class="chart" id="ch-strat"></div>
+    <div class="legend"><span><b style="background:var(--muted)"></b><span id="st-lg-prev">прошлый год</span></span><span><b style="background:var(--accent)"></b><span id="st-lg-cur">выбранный год</span></span></div>
+    <h3 class="h3" style="margin-top:16px" id="st-months-title">По месяцам</h3>
+    <div class="scroll"><table id="st-months-table" class="strat"></table></div>
+    <p class="note" id="st-note"></p>
+  </section>
+
+  <section class="card" id="sales" data-tab="sales">
+    <div class="dayhead"><h2 id="sales-title">Продажи</h2>
+      <div class="daynav"><div class="seg" role="group" aria-label="Вид"><button type="button" data-v="month" class="on">Месяц</button><button type="button" data-v="week">Недели</button></div>
+        <select class="inp" id="sales-month" aria-label="Месяц"></select><select class="inp" id="sales-week" aria-label="Неделя" hidden></select></div></div>
+    <div class="tiles four" id="sales-tiles"></div>
+    <div class="charts" style="margin-top:16px">
+      <div><h3 class="h3" id="rev-title">Выручка с начала месяца, млн ₸</h3><div class="chart" id="ch-rev"></div>
+        <div class="legend"><span><b style="background:var(--accent)"></b><span id="lg-fact">Факт по дням</span></span><span><b style="background:var(--good)"></b><span id="lg-plan">Темп к плану</span></span></div></div>
+      <div><h3 class="h3" id="fun-title">Воронка школы за месяц</h3><div id="sales-funnel"></div></div>
+    </div>
+    <div id="sales-weeks-wrap" hidden><h3 class="h3" style="margin-top:16px">Школа по неделям <span class="meta">— нажмите на неделю, чтобы открыть её</span></h3>
+      <div class="scroll"><table id="sales-weeks"></table></div></div>
+    <h3 class="h3" style="margin-top:16px" id="mgr-title">Менеджеры</h3>
+    <div class="scroll"><table id="mgr-table"></table></div>
+    <p class="note"><span id="sales-src">Источник: РНП 2026 (Google Таблица) и звонки из amoCRM.</span> Темп — какая доля плана должна быть выполнена к этому дню месяца. План недели — месячный план, разделённый по дням.</p>
+  </section>
+
+  <section class="card" id="creatives" data-tab="marketing" data-sub="perf">
+    <div class="dayhead"><h2>Креативы</h2><div data-per></div></div>
+    <div class="meta" id="cr-period"></div>
+    <div class="scroll"><table id="cr-table"></table></div>
+    <p class="note">Хук — досмотрели 3 секунды из показов. Заявка — оставили заявку из открывших сайт. Главное — стоимость записи и прихода, а не дешёвый клик. Записи, приходы и продажи — по лидам, пришедшим в выбранные даты (они ещё дозревают). ROMI креатива — (сумма его продаж − расход в тенге) ÷ расход.</p>
+  </section>
+
+  <section class="card" id="reels" data-tab="marketing" data-sub="content">
+    <button type="button" class="rhead" id="reels-toggle" aria-expanded="false" aria-controls="reels-body">
+      <span><h2>Рилсы за 30 дней</h2><span class="meta" id="reels-sum"></span></span><span class="caret" aria-hidden="true">▾</span></button>
+    <div id="reels-body" hidden>
+      <div class="dayhead" style="margin-top:12px"><div class="legend" style="margin:0">
+        <span><b style="background:var(--good)"></b>сильный хук (уход &lt; 50%)</span><span><b style="background:var(--warn)"></b>средний (50–60%)</span><span><b style="background:var(--bad)"></b>слабый (&gt; 60%)</span><span><b style="background:transparent;border:1.5px dashed var(--bad)"></b>будний день без рилса</span></div>
+        <div class="seg" id="reels-view" role="group" aria-label="Вид"><button type="button" data-v="cal" class="on">Календарь</button><button type="button" data-v="list">Список</button></div></div>
+      <div id="reels-cal"></div>
+      <div id="reels-detail"></div>
+      <div class="scroll" id="reels-list" hidden><table id="reels-table"></table></div>
+      <p class="note">Нажмите на рилс в календаре — откроется разбор. Хорошо: уход за 3 с ниже 50% и среднее время просмотра от 10 с. План — рилс каждый будний день, 5 в неделю.</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+const TPROJ=(document.querySelector('meta[name="proj"]')||{}).content==="yq"?"yq":"ps";
+const DAILY=[
+ {id:"ads",t:"10:00",x:"Реклама: расход, лиды, CPL по креативам; лиды и записи в amoCRM",p:"ps"},
+ {id:"off",t:"10:00",x:"Отключить креативы по правилу отключения",p:"ps"},
+ {id:"morning",t:"до 10:30",x:"Утренний отчёт отправлен",p:"all"},
+ {id:"deep",t:"10:30",x:"Сценарии и хуки (3 варианта) или монтаж — без чатов",p:"all"},
+ {id:"st_ps",t:"12:30",x:"Сторис PianoSoul (3–5)",p:"ps"},
+ {id:"st_yq",t:"12:30",x:"Сторис Yqylas (2–3)",p:"yq"},
+ {id:"prod",t:"14:00",x:"Съёмка, монтаж, договорённости об UGC",p:"all"},
+ {id:"reel_ps",t:"16:00",x:"Рилс PianoSoul опубликован (хук, текст на экране, подпись с призывом)",p:"ps"},
+ {id:"reel_yq",t:"16:00",x:"Рилс Yqylas опубликован",p:"yq"},
+ {id:"yq",t:"16:30",x:"Задачи дня по Yqylas",p:"yq"},
+ {id:"creo",t:"17:30",x:"Креативы: подготовка и запуск, проверка записей по креативам",p:"ps"},
+ {id:"dm",t:"18:30",x:"Ответить на комментарии и директ",p:"all"},
+ {id:"evening",t:"18:30",x:"Вечерний отчёт отправлен",p:"all"},
+ {id:"plan",t:"18:30",x:"3 задачи на завтра по каждому проекту",p:"all"}
+];
+const WEEK={
+ 1:[{id:"w_report",x:"Разобрать отчёт по креативам, решения по бюджету"},{id:"w_meet",x:"Встреча с Алишером, 30 мин"},{id:"w_plan",x:"Контент-план на неделю"}],
+ 2:[{id:"w_shoot",x:"Съёмочный день: 6–8 роликов по готовым сценариям"}],
+ 3:[{id:"w_edit",x:"Монтаж всего отснятого"}],
+ 4:[{id:"w_launch",x:"Запуск 3–5 новых креативов"}],
+ 5:[{id:"w_yq",x:"Yqylas: разбор рекламы и контента"},{id:"w_scripts",x:"Сценарии на следующую неделю"}]
+};
+const PILL={ps:["PianoSoul","ps"],yq:["Yqylas","yq"],all:null};
+const $=id=>document.getElementById(id);
+const fmt=(v,d=0)=>v==null||!isFinite(v)?"—":Number(v).toLocaleString("ru-RU",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=v=>v==null||!isFinite(v)?"—":fmt(v*100,1)+"%";
+const div=(a,b)=>b?a/b:null;
+function astanaToday(){const n=new Date(Date.now()+5*3600e3);return n.toISOString().slice(0,10)}
+function addDays(s,k){const d=new Date(s+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+k);return d.toISOString().slice(0,10)}
+function weekday(s){const w=new Date(s+"T00:00:00Z").getUTCDay();return w===0?7:w}
+function monday(s){return addDays(s,1-weekday(s))}
+function ddmm(s){return s.slice(8,10)+"."+s.slice(5,7)}
+let tpl=null, editing=null;
+const WD=["","понедельник","вторник","среда","четверг","пятница","суббота","воскресенье"];
+function T(){return tpl||{daily:DAILY,week:WEEK}}
+function isYqT(x){return x.p==="yq"||x.id==="w_yq"}
+function ownsT(x,isWeek,P){return P==="yq"?isYqT(x):!isYqT(x)}
+function baseTasks(s,P){P=P||TPROJ;const w=weekday(s);if(w>5)return [];const t=T();
+  const cp=x=>P==="yq"&&!isYqT(x)?Object.assign({},x,{id:"yq_"+x.id,shared:true}):Object.assign({},x);
+  const d=t.daily.filter(x=>P==="yq"?x.p!=="ps":x.p!=="yq").map(cp);
+  const wk=((t.week||{})[w]||[]).filter(x=>P==="yq"||!isYqT(x)).map(cp).map(x=>Object.assign({t:"неделя"},x,{p:"wk"}));
+  return d.concat(wk)}
+function extrasOf(s,P){P=P||TPROJ;return ((checks[s]&&checks[s].extra)||[]).filter(x=>P==="yq"?x.p==="yq":x.p!=="yq").map(x=>Object.assign({p:"all"},x,{t:"доп.",extra:true}))}
+function tasksFor(s,P){return baseTasks(s,P).concat(extrasOf(s,P))}
+function newId(){return "x"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+
+let PAY=null, proj="ps", period="7", db=null, cfg={}, canWrite=true, daily=[], creatives=null, reels=[], checks={}, day=astanaToday(), writing=Promise.resolve(), content={}, feedback={}, PW="", planWeek=null;
+const status=(msg)=>{const el=$("status");el.textContent=msg||"";el.hidden=!msg};
+function post(obj,errMsg){
+  const body=JSON.stringify(Object.assign({token:cfg.apps_token},obj));
+  writing=writing.then(()=>fetch(cfg.apps_url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body}))
+    .then(r=>r&&r.json?r.json():null).then(j=>{if(j&&j.error)throw new Error(j.error);status("")})
+    .catch(()=>status(errMsg));
+}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function projSelect(val,id){const s=el("select","inp");if(id)s.id=id;[["all","Общая"],["ps","PianoSoul"],["yq","Yqylas"]].forEach(([v,t])=>{const o=el("option",null,t);o.value=v;if(v===val)o.selected=true;s.appendChild(o)});return s}
+
+/* ---------- задачи ---------- */
+function renderTasks(){
+  $("day").value=day;
+  $("day-title").textContent=(day===astanaToday()?"Сегодня, ":"")+ddmm(day)+", "+WD[weekday(day)];
+  const editBtn=$("edit-tasks");editBtn.hidden=!db||!canWrite;editBtn.textContent=editing?"Отменить":"Изменить список";
+  if(editing){renderEditor();return}
+  const list=$("task-list"); list.textContent="";
+  const ts=tasksFor(day), done=(checks[day]&&checks[day].done)||{};
+  if(!ts.length){list.appendChild(el("p","meta",weekday(day)>5?"Выходной — задач нет. Можно добавить допзадачу ниже.":"Задач нет."))}
+  let lastGroup=null;
+  ts.forEach(t=>{
+    const g=t.extra?"Допзадачи":t.p==="wk"?"Задачи недели":"Каждый день";
+    if(g!==lastGroup){list.appendChild(el("div","group",g));lastGroup=g}
+    const row=el("div","task"+(done[t.id]?" done":""));
+    const cb=document.createElement("input");cb.type="checkbox";cb.id="task-"+t.id;cb.checked=!!done[t.id];cb.disabled=!db||!canWrite;
+    cb.addEventListener("change",()=>toggle(t.id,cb.checked));
+    const lb=el("label",null,t.x);lb.htmlFor=cb.id;
+    const right=el("span","right");
+    const pp=t.p==="wk"?["неделя","wk"]:PILL[t.p];
+    if(pp)right.appendChild(el("span","pill "+pp[1],pp[0]));
+    if(t.extra&&db&&canWrite){const x=el("button","del","×");x.type="button";x.title="Удалить допзадачу";x.setAttribute("aria-label","Удалить: "+t.x);x.addEventListener("click",()=>removeExtra(t.id));right.appendChild(x)}
+    row.append(cb,el("span","t",t.t||""),lb,right);list.appendChild(row);
+  });
+  if(db&&canWrite){
+    const f=el("form","addrow");f.id="add-form";
+    const inp=el("input","inp");inp.id="add-text";inp.placeholder="Допзадача на этот день";inp.maxLength=140;inp.setAttribute("aria-label","Текст допзадачи");
+    const btn=el("button","btn","Добавить");btn.type="submit";
+    const sel=TPROJ==="yq"?projSelect("yq","add-proj"):projSelect("all","add-proj");if(TPROJ==="yq")sel.hidden=true;else[...sel.options].forEach(o=>{if(o.value==="yq")o.remove()});
+    f.append(inp,sel,btn);
+    f.addEventListener("submit",e=>{e.preventDefault();const x=inp.value.trim();if(!x)return;addExtra(x,$("add-proj").value)});
+    list.appendChild(f);
+  }
+  const n=ts.filter(t=>done[t.id]).length;
+  $("day-progress").style.width=ts.length?(100*n/ts.length)+"%":"0";
+  $("day-progress-text").textContent=ts.length?("Выполнено "+n+" из "+ts.length):"—";
+  if(!db) $("task-note").textContent="Галочки пока не подключены: нужен адрес Google Таблицы для отметок.";
+  else $("task-note").textContent="Галочки и допзадачи сохраняются сразу в Google Таблицу и видны Алишеру.";
+}
+function saveDay(d){
+  const ts=tasksFor(d,"ps").concat(tasksFor(d,"yq")), cur=(checks[d]&&checks[d].done)||{}, extra=(checks[d]&&checks[d].extra)||[];
+  const doneT=ts.filter(t=>cur[t.id]);
+  post({date:d,done:cur,extra:extra,total:ts.length,count:doneT.length,names:doneT.map(t=>t.x)},"Изменение не сохранилось. Проверьте интернет и повторите.");
+}
+function refreshAfter(){renderTasks();renderTaskChart();renderWeeks();renderTiles()}
+function toggle(id,val){
+  const d=day, cur=Object.assign({},(checks[d]&&checks[d].done)||{});
+  if(val) cur[id]=true; else delete cur[id];
+  checks[d]=Object.assign({},checks[d]||{},{done:cur});
+  refreshAfter(); saveDay(d);
+}
+function addExtra(x,p){
+  const d=day, ex=((checks[d]&&checks[d].extra)||[]).concat([{id:newId(),x:x,p:p}]);
+  checks[d]=Object.assign({},checks[d]||{},{extra:ex});
+  refreshAfter(); const i=$("add-text");if(i)i.focus(); saveDay(d);
+}
+function removeExtra(id){
+  const d=day, ex=((checks[d]&&checks[d].extra)||[]).filter(t=>t.id!==id), cur=Object.assign({},(checks[d]&&checks[d].done)||{});
+  delete cur[id];
+  checks[d]=Object.assign({},checks[d]||{},{extra:ex,done:cur});
+  refreshAfter(); saveDay(d);
+}
+
+/* ---------- редактор общего списка ---------- */
+function startEdit(){const t=T();editing={daily:t.daily.filter(x=>ownsT(x,false,TPROJ)).map(x=>Object.assign({},x)),week:{}};for(let i=1;i<=5;i++)editing.week[i]=((t.week||{})[i]||[]).filter(x=>ownsT(x,true,TPROJ)).map(x=>Object.assign({},x));renderTasks()}
+function renderEditor(){
+  const list=$("task-list"); list.textContent="";
+  list.appendChild(el("p","meta",TPROJ==="yq"?"Список задач Yqylas: изменения применятся ко всем дням. Общие задачи маркетолога (без метки) меняются в кабинете PianoSoul. Разовые задачи добавляйте как допзадачи.":"Это общий список: изменения применятся ко всем дням. Разовые задачи добавляйте как допзадачи."));
+  const section=(title,arr,withTime,withProj)=>{
+    list.appendChild(el("div","group",title));
+    arr.forEach((t,i)=>{
+      const row=el("div","erow");
+      if(withTime){const tm=el("input","inp time");tm.value=t.t||"";tm.placeholder="время";tm.setAttribute("aria-label","Время");tm.addEventListener("input",()=>{t.t=tm.value});row.appendChild(tm)}
+      const tx=el("input","inp grow");tx.value=t.x;tx.setAttribute("aria-label","Задача");tx.addEventListener("input",()=>{t.x=tx.value});row.appendChild(tx);
+      if(withProj&&TPROJ!=="yq"){const ps=projSelect(t.p||"all");[...ps.options].forEach(o=>{if(o.value==="yq")o.remove()});ps.setAttribute("aria-label","Проект");ps.addEventListener("change",()=>{t.p=ps.value});row.appendChild(ps)}
+      const del=el("button","del","×");del.type="button";del.title="Удалить";del.setAttribute("aria-label","Удалить: "+t.x);del.addEventListener("click",()=>{arr.splice(i,1);renderEditor()});row.appendChild(del);
+      list.appendChild(row);
+    });
+    const add=el("button","btn ghost","+ Добавить задачу");add.type="button";add.addEventListener("click",()=>{arr.push(withProj?{id:newId(),t:"",x:"",p:TPROJ==="yq"?"yq":"all"}:Object.assign({id:newId(),x:""},TPROJ==="yq"?{p:"yq"}:{}));renderEditor();const ins=list.querySelectorAll(".erow input.grow");if(ins.length)ins[ins.length-1].focus()});
+    list.appendChild(add);
+  };
+  section("Каждый день",editing.daily,true,true);
+  const w=weekday(day)<=5?weekday(day):1;
+  section("Задачи недели — "+WD[w],editing.week[w],false,false);
+  const bar=el("div","addrow");
+  const save=el("button","btn","Сохранить список");save.type="button";
+  save.addEventListener("click",()=>{
+    const clean=a=>a.filter(t=>(t.x||"").trim()).map(t=>Object.assign({},t,{x:t.x.trim(),t:(t.t||"").trim()}));
+    const T0=T(),keepD=T0.daily.filter(x=>!ownsT(x,false,TPROJ));
+    const nt={daily:TPROJ==="yq"?keepD.concat(clean(editing.daily)):clean(editing.daily).concat(keepD),week:{}};
+    for(let i=1;i<=5;i++){const keepW=((T0.week||{})[i]||[]).filter(x=>!ownsT(x,true,TPROJ));const c=clean(editing.week[i]).map(t=>Object.assign({id:t.id,x:t.x},t.p==="yq"?{p:"yq"}:{}));const all=TPROJ==="yq"?keepW.concat(c):c.concat(keepW);if(all.length)nt.week[i]=all}
+    tpl=nt;editing=null;refreshAfter();post({action:"template",template:nt},"Список задач не сохранился. Проверьте интернет и сохраните ещё раз.");
+  });
+  const cancel=el("button","btn ghost","Отмена");cancel.type="button";cancel.addEventListener("click",()=>{editing=null;renderTasks()});
+  bar.append(save,cancel);list.appendChild(bar);
+  $("day-progress-text").textContent="Редактирование списка";
+}
+$("edit-tasks").addEventListener("click",()=>{if(editing){editing=null;renderTasks()}else startEdit()});
+$("prev-day").addEventListener("click",()=>{day=addDays(day,-1);renderTasks()});
+$("next-day").addEventListener("click",()=>{day=addDays(day,1);renderTasks()});
+$("day").addEventListener("change",e=>{const v=e.target.value;if(v&&e.target.validity.valid){day=v;renderTasks()}});
+$("day").addEventListener("blur",e=>{e.target.value=day});
+
+function completion(d){const ts=tasksFor(d);if(!ts.length)return null;const done=(checks[d]&&checks[d].done)||{};return ts.filter(t=>done[t.id]).length/ts.length}
+
+/* ---------- цифры ---------- */
+function sum(rows,k){return rows.reduce((a,r)=>a+(+r[k]||0),0)}
+function leadsT(r){return +r.leads_target||0} function leadsAll(r){return (+r.leads_target||0)+(+r.leads_org||0)+(+r.leads_other||0)}
+function reelsIn(from,to){return reels.filter(r=>r.date>=from&&r.date<=to)}
+function avgOf(a,k){const v=a.map(r=>r[k]).filter(x=>x!=null&&x!=="").map(Number);return v.length?v.reduce((x,y)=>x+y,0)/v.length:null}
+function renderTiles(){
+  const P={id:"tiles",title:"kpi-title"},C={id:"tiles-c",title:"kpi-c-title"};
+  [P,C].forEach(x=>{$(x.id).textContent=""});
+  if(!daily.length){$("tiles").textContent="Нет данных.";$("tiles-c").textContent="Нет данных.";return}
+  const R=perRange(), PR=perPrev(R), from=R.from, to=R.to, pfrom=PR.from, pto=PR.to;
+  const A=daily.filter(r=>r.date>=from&&r.date<=to), B=daily.filter(r=>r.date>=pfrom&&r.date<=pto);
+  const prevName=perPrevName();
+  const title=perLabel(R);
+  $("kpi-title").textContent=title;$("kpi-c-title").textContent=title;
+  if(!A.length){[P,C].forEach(x=>{const p=document.createElement("p");p.className="meta";p.textContent=from>daily[daily.length-1].date?"Данных за этот день ещё нет: цифры за сегодня появятся в 21:30.":daily.length&&to<daily[0].date?"Дневные данные по рекламе есть с "+ddmm(daily[0].date)+"."+daily[0].date.slice(0,4)+".":"Нет данных за этот период.";$(x.id).appendChild(p)});return}
+  const m=(rows,f,t)=>{const s=sum(rows,"spend"),lt=rows.reduce((a,r)=>a+leadsT(r),0),rec=sum(rows,"rec"),sale=sum(rows,"sale"),R=reelsIn(f,t);
+    return {spend:s,lt,cpl:div(s,lt),rec,cpr:div(s,rec),came:sum(rows,"came"),sale,cps:div(s,sale),newads:sum(rows,"new_ads"),
+      reels:sum(rows,"reels"),stories:sum(rows,"stories"),reach:sum(rows,"reach"),fol:sum(rows,"followers"),lo:sum(rows,"leads_org"),
+      views:avgOf(R,"views"),watch:avgOf(R,"watch_s"),skip:avgOf(R,"skip")}};
+  const a=m(A,from,to), b=m(B,pfrom,pto);
+  const tile=(host,[k,f,u,d,good])=>{
+    const t=el("div","tile");t.appendChild(el("div","k",k));
+    const v=el("div","v");let val=a[f];
+    if(f==="came") v.textContent=fmt(a.came)+" / "+fmt(a.sale);
+    else if(val==null) v.textContent="—";
+    else if(u==="%") v.textContent=pct(val);
+    else if(u==="s") v.textContent=fmt(val,1)+" с";
+    else v.textContent=(u==="$"?"$":"")+fmt(val,d);
+    t.appendChild(v);
+    const dd=el("div","d"," ");const pv=b[f];
+    if(val!=null&&pv!=null&&pv!==0&&B.length){const ch=(val-pv)/Math.abs(pv);const better=ch*good>0.02,worse=ch*good<-0.02;
+      dd.className="d "+(better?"up":worse?"down":"flat");dd.textContent=(ch>0?"▲ ":ch<0?"▼ ":"")+fmt(Math.abs(ch)*100,0)+"% "+prevName}
+    t.appendChild(dd);host.appendChild(t)};
+  [["Расход","spend","$",0,0],["Лиды таргета","lt","",0,1],["CPL таргета","cpl","$",2,-1],["Записи на пробный","rec","",0,1],
+   ["$ на запись","cpr","$",1,-1],["Пришли / продажи","came","",0,1],["$ на продажу","cps","$",0,-1],["Новые креативы","newads","",0,1]].forEach(x=>tile($("tiles"),x));
+  const ig=proj==="ps"||reels.length||a.fol;
+  [["Рилсы","reels","",0,1],["Сторис","stories","",0,1],["Охват Instagram","reach","",0,1],["Подписчики +","fol","",0,1],
+   [proj==="ps"?"Лиды из органики":"Лиды из органики (нет данных)","lo","",0,1],["Ср. просмотры рилса","views","",0,1],["Ср. время просмотра","watch","s",1,1],["Уход за 3 с","skip","%",0,-1]]
+   .forEach(x=>{if(proj==="yq"&&x[1]==="lo"){const t=el("div","tile");t.append(el("div","k","Лиды из органики"),el("div","v","—"),el("div","d","у Yqylas не размечены"));$("tiles-c").appendChild(t)}else tile($("tiles-c"),x)});
+  if(!ig)$("tiles-c").appendChild(el("p","meta","Instagram этого проекта не подключён к аналитике."));
+}
+function weeksData(){
+  const W={};
+  daily.forEach(r=>{const w=monday(r.date);(W[w]=W[w]||[]).push(r)});
+  return Object.keys(W).sort().reverse().slice(0,8).map(w=>{const rows=W[w];const s=sum(rows,"spend"),lt=rows.reduce((a,r)=>a+leadsT(r),0);
+    const days=[0,1,2,3,4].map(i=>addDays(w,i)).filter(d=>d<=astanaToday()), comp=days.map(completion).filter(v=>v!=null);
+    return {w,days:rows.length,spend:s,lt,lo:sum(rows,"leads_org"),cpl:div(s,lt),rec:sum(rows,"rec"),cpr:div(s,sum(rows,"rec")),came:sum(rows,"came"),sale:sum(rows,"sale"),
+      reels:sum(rows,"reels"),stories:sum(rows,"stories"),newads:sum(rows,"new_ads"),fol:sum(rows,"followers"),reach:sum(rows,"reach"),
+      rv:avgOf(reelsIn(w,addDays(w,6)),"views"),rw:avgOf(reelsIn(w,addDays(w,6)),"watch_s"),rs:avgOf(reelsIn(w,addDays(w,6)),"skip"),tasks:comp.length?comp.reduce((a,b)=>a+b,0)/comp.length:null}});
+}
+function weekTable(t,H,rowsFn){
+  t.textContent="";const W=weeksData(); if(!W.length){t.textContent="Нет данных.";return}
+  const th=document.createElement("thead"),tr=document.createElement("tr");H.forEach(h=>tr.appendChild(el("th",null,h)));th.appendChild(tr);t.appendChild(th);
+  const tb=document.createElement("tbody");
+  W.forEach(x=>{const r=document.createElement("tr");const partial=x.days<7?" ("+x.days+" дн.)":"";
+    const cells=rowsFn(x);cells.unshift([ddmm(x.w)+"–"+ddmm(addDays(x.w,6))+partial]);
+    cells.forEach(([v,cls])=>{const c=el("td",cls||null,v==null?"—":String(v));r.appendChild(c)});tb.appendChild(r)});
+  t.appendChild(tb);
+}
+function renderWeeks(){
+  weekTable($("weeks-table"),["Неделя","Расход $","Лиды таргет","CPL $","Записи","$ запись","Пришли","Продажи","$ продажа","Новые креативы"],
+    x=>[[fmt(x.spend)],[fmt(x.lt)],[fmt(x.cpl,2)],[fmt(x.rec)],[fmt(x.cpr,1)],[fmt(x.came)],[fmt(x.sale)],[fmt(div(x.spend,x.sale),0)],[x.newads,x.days===7?(x.newads>=3?"plan-ok":"plan-low"):""]]);
+  const noig=proj==="yq"&&!reels.length;
+  weekTable($("weeks-c-table"),["Неделя","Рилсы","Сторис","Охват","Подписчики +","Лиды органика","Ср. просмотры рилса","Ср. время, с","Уход за 3 с"],
+    x=>[[noig?"—":x.reels,!noig&&x.days===7?(x.reels>=5?"plan-ok":"plan-low"):""],[x.stories?fmt(x.stories):"—"],[x.reach?fmt(x.reach):"—"],[x.fol?fmt(x.fol):"—"],
+        [proj==="yq"?"—":fmt(x.lo)],[x.rv!=null?fmt(x.rv):"—"],[x.rw!=null?fmt(x.rw,1):"—"],[x.rs!=null?pct(x.rs):"—",x.rs==null?"":x.rs<0.5?"plan-ok":x.rs>0.6?"plan-low":""]]);
+}
+
+/* ---------- графики (SVG по ширине карточки) ---------- */
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function bars(el,data,opt){
+  el.textContent="";
+  const W=Math.max(280,el.clientWidth||600),H=200,m={l:40,r:8,t:10,b:24},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const NS="http://www.w3.org/2000/svg",svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("role","img");svg.setAttribute("aria-label",opt.label);
+  const max=Math.max(opt.max||0,...data.map(d=>d.vals.reduce((a,b)=>a+(opt.stack?b:0),0)||Math.max(...d.vals)),1);
+  const nice=niceMax(max), ticks=4;
+  const mk=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e};
+  for(let i=0;i<=ticks;i++){const v=nice*i/ticks,y=m.t+ih-ih*v/nice;mk("line",{x1:m.l,x2:W-m.r,y1:y,y2:y,stroke:css("--line"),"stroke-width":1});
+    const tx=mk("text",{x:m.l-6,y:y+4,"text-anchor":"end","font-size":11,fill:css("--muted")});tx.textContent=opt.fmtTick?opt.fmtTick(v):fmt(v)}
+  if(opt.target!=null){const y=m.t+ih-ih*opt.target/nice;mk("line",{x1:m.l,x2:W-m.r,y1:y,y2:y,stroke:css("--good"),"stroke-dasharray":"4 4","stroke-width":1.5})}
+  const n=data.length,bw=iw/n,gw=Math.max(2,bw*(opt.stack?0.72:0.8)),cols=opt.colors.map(css);
+  const tip=document.createElement("div");tip.className="tip";el.appendChild(tip);
+  const every=Math.ceil(n/(iw/44));
+  data.forEach((d,i)=>{const x0=m.l+i*bw+(bw-gw)/2;let acc=0;
+    d.vals.forEach((v,j)=>{if(v==null)return;const h=ih*v/nice;
+      let x=x0,w=gw,y;
+      if(opt.stack){y=m.t+ih-ih*(acc+v)/nice;acc+=v}else{w=gw/d.vals.length;x=x0+j*w;y=m.t+ih-h}
+      mk("rect",{x:x,y:y,width:Math.max(1,w-1),height:Math.max(0,h),rx:2,fill:cols[j]})});
+    const hit=mk("rect",{x:m.l+i*bw,y:m.t,width:bw,height:ih,fill:"transparent"});
+    if(opt.onPick){hit.style.cursor="pointer";hit.addEventListener("click",()=>opt.onPick(i))}
+    const show=()=>{tip.textContent=d.tip;tip.style.left=((m.l+i*bw+bw/2)/W*100)+"%";tip.style.top=(m.t+10)+"px";tip.classList.add("on")};
+    hit.addEventListener("mouseenter",show);hit.addEventListener("touchstart",show,{passive:true});hit.addEventListener("mouseleave",()=>tip.classList.remove("on"));
+    if(i%every===0||i===n-1){const tx=mk("text",{x:m.l+i*bw+bw/2,y:H-6,"text-anchor":"middle","font-size":11,fill:css("--muted")});tx.textContent=d.x}
+    if(opt.labels){const tot=d.vals.reduce((a,b)=>a+(b||0),0);if(tot){const tx=mk("text",{x:m.l+i*bw+bw/2,y:m.t+ih-ih*(opt.stack?tot:Math.max(...d.vals))/nice-4,"text-anchor":"middle","font-size":11,fill:css("--ink")});tx.textContent=opt.labels(d)}}
+  });
+  if(opt.line){const pts=opt.line.map((v,i)=>v==null?null:[m.l+i*bw+bw/2,m.t+ih-ih*v/nice]).filter(Boolean);
+    if(pts.length>1)mk("polyline",{points:pts.map(p=>p.join(",")).join(" "),fill:"none",stroke:css("--good"),"stroke-width":2,"stroke-dasharray":"5 4"})}
+  el.insertBefore(svg,tip);
+}
+function niceMax(v){const p=Math.pow(10,Math.floor(Math.log10(v)));const f=v/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p}
+function renderLeadsChart(){
+  const d=daily.slice(-30).map(r=>({x:ddmm(r.date),vals:[leadsT(r),+r.leads_org||0],tip:ddmm(r.date)+": таргет "+leadsT(r)+", органика "+(+r.leads_org||0)+", записи "+(+r.rec||0)}));
+  if(d.length) bars($("ch-leads"),d,{stack:true,colors:["--accent","--org"],label:"Лиды по дням"}); else $("ch-leads").textContent="Нет данных.";
+}
+function renderRecChart(){
+  const W=weeksData().slice().reverse();
+  const d=W.map(x=>({x:ddmm(x.w),vals:[x.cpr],tip:ddmm(x.w)+": $"+fmt(x.cpr,1)+" на запись · записей "+x.rec+(x.days<7?" · неделя не полная":"")}));
+  if(d.length) bars($("ch-rec"),d,{colors:["--accent"],label:"Стоимость записи по неделям",labels:x=>x.vals[0]!=null?"$"+fmt(x.vals[0],0):""}); else $("ch-rec").textContent="Нет данных.";
+}
+function renderTaskChart(){
+  const days=[];for(let i=29;i>=0;i--){const s=addDays(astanaToday(),-i);if(weekday(s)<=5)days.push(s)}
+  const d=days.map(s=>{const c=completion(s);return {x:ddmm(s),vals:[c==null?0:c*100],tip:ddmm(s)+": "+(c==null?"нет задач":pct(c))}});
+  bars($("ch-tasks"),d,{colors:["--accent"],max:100,target:80,label:"Выполнение задач по дням, %",fmtTick:v=>fmt(v)+"%"});
+}
+function renderContentChart(){
+  const W=weeksData().slice().reverse();
+  const d=W.map(x=>({x:ddmm(x.w),vals:[x.reels],tip:ddmm(x.w)+": рилсов "+x.reels+(x.days<7?" · неделя не полная":"")}));
+  if(d.length) bars($("ch-content"),d,{colors:["--accent"],target:5,max:6,label:"Рилсы по неделям",labels:x=>String(x.vals[0]||"")}); else $("ch-content").textContent="Нет данных.";
+  const a=W.map(x=>({x:ddmm(x.w),vals:[x.newads],tip:ddmm(x.w)+": новых креативов "+x.newads+(x.days<7?" · неделя не полная":"")}));
+  if(a.length) bars($("ch-ads"),a,{colors:["--org"],target:3,max:4,label:"Новые креативы по неделям",labels:x=>String(x.vals[0]||"")}); else $("ch-ads").textContent="Нет данных.";
+  const r=daily.slice(-30).map(x=>({x:ddmm(x.date),vals:[+x.reach||0],tip:ddmm(x.date)+": охват "+fmt(+x.reach||0)+(x.followers!=null?" · подписчики +"+fmt(+x.followers):"")}));
+  if(r.some(x=>x.vals[0])) bars($("ch-reach"),r,{colors:["--org"],label:"Охват Instagram по дням"}); else $("ch-reach").textContent="Нет данных.";
+  const sp=daily.slice(-30).map(x=>({x:ddmm(x.date),vals:[+x.spend||0],tip:ddmm(x.date)+": $"+fmt(+x.spend||0)+" · лидов таргета "+leadsT(x)}));
+  if(sp.length) bars($("ch-spend"),sp,{colors:["--accent"],label:"Расход по дням"}); else $("ch-spend").textContent="Нет данных.";
+}
+
+/* ---------- креативы и рилсы ---------- */
+function chipFor(v){const c=document.createElement("span");c.className="chip "+({"масштабировать":"good","держать":"mute","записи не доходят":"warn","отключить":"bad"}[v]||"mute");c.textContent=v;return c}
+function renderCreativesStatic(){
+  const t=$("cr-table");t.textContent="";
+  if(!creatives||!creatives.rows||!creatives.rows.length){t.textContent="Нет данных.";return}
+  $("cr-period").textContent=(creatives.crm===false?"Связи креативов с CRM у Yqylas пока нет — оценка по метрикам рекламы и CPL. ":"")+"Лиды за "+ddmm(creatives.from)+"–"+ddmm(creatives.to)+". Среднее: хук "+pct(creatives.avg.hook)+", CTR "+pct(creatives.avg.ctr)+", заявка на сайте "+pct(creatives.avg.site)+", CPL $"+fmt(creatives.avg.cpl,2)+".";
+  const crm=creatives.crm!==false;
+  const H=crm?["Креатив","Расход $","Лиды CRM","Записи","Пришли","Продажи","$ запись","$ приход","Хук","CTR","Заявка","CPL $","Вывод","Слабое место"]
+             :["Креатив","Расход $","Лиды Meta","CPM $","Хук","Удерж.","CTR","CPC $","Загрузка","Заявка","CPL $","Частота","Вывод","Слабое место"];
+  const th=document.createElement("thead"),tr=document.createElement("tr");H.forEach(h=>{const c=document.createElement("th");c.textContent=h;tr.appendChild(c)});th.appendChild(tr);t.appendChild(th);
+  const tb=document.createElement("tbody");
+  creatives.rows.forEach(r=>{const tr=document.createElement("tr");
+    const vals=crm?[r.name,fmt(r.spend),r.crm,r.rec,r.came,r.sale,fmt(r.cost_rec,0),fmt(r.cost_came,0),pct(r.hook),pct(r.ctr),pct(r.site),fmt(r.cpl,2)]
+                  :[r.name,fmt(r.spend),r.leads_fb,fmt(r.cpm,2),pct(r.hook),pct(r.hold),pct(r.ctr),fmt(r.cpc,2),pct(r.load),pct(r.site),fmt(r.cpl,2),fmt(r.frq,2)];
+    vals.forEach(v=>{const c=document.createElement("td");c.textContent=v==null?"—":v;tr.appendChild(c)});
+    const c1=document.createElement("td");c1.appendChild(chipFor(r.verdict));tr.appendChild(c1);
+    const c2=document.createElement("td");c2.className="wrap";c2.textContent=r.weak;tr.appendChild(c2);
+    tb.appendChild(tr)});
+  t.appendChild(tb);
+}
+function renderReelsTable(){
+  const t=$("reels-table");t.textContent="";
+  if(!reels.length){t.textContent=proj==="yq"?"Instagram Yqylas ещё не подключён к аналитике — рилсы появятся после подключения.":"Нет данных.";return}
+  const H=["Дата","Рилс","Просмотры","Уход за 3 с","Ср. просмотр, с","Сохр.","Репосты"];
+  const th=document.createElement("thead"),tr=document.createElement("tr");H.forEach(h=>{const c=document.createElement("th");c.textContent=h;tr.appendChild(c)});th.appendChild(tr);t.appendChild(th);
+  const tb=document.createElement("tbody");
+  reels.forEach(r=>{const tr=document.createElement("tr");
+    const d=document.createElement("td");d.textContent=ddmm(r.date);tr.appendChild(d);
+    const n=document.createElement("td");n.className="wrap";const a=document.createElement("a");a.href=r.url||"#";a.target="_blank";a.rel="noopener";a.textContent=r.caption&&r.caption!=="@pianosoul.kz"?r.caption:"без подписи";n.appendChild(a);tr.appendChild(n);
+    const sk=r.skip==null?null:+r.skip;
+    [fmt(r.views)].forEach(v=>{const c=document.createElement("td");c.textContent=v;tr.appendChild(c)});
+    const s=document.createElement("td");if(sk!=null){const ch=document.createElement("span");ch.className="chip "+(sk<0.5?"good":sk<=0.6?"warn":"bad");ch.textContent=pct(sk);s.appendChild(ch)}else s.textContent="—";tr.appendChild(s);
+    [fmt(r.watch_s,1),r.saves,r.shares].forEach(v=>{const c=document.createElement("td");c.textContent=v;tr.appendChild(c)});
+    tb.appendChild(tr)});
+  t.appendChild(tb);
+}
+
+function shortN(v){v=+v||0;return v>=1000?(v/1000).toLocaleString("ru-RU",{maximumFractionDigits:1})+"K":String(Math.round(v))}
+function reelCls(r){const k=r.skip==null?null:+r.skip;return k==null?"na":k<0.5?"good":k<=0.6?"warn":"bad"}
+function reelName(r){return r.caption&&!/^@\w/.test(r.caption)?r.caption:"без подписи"}
+let reelSel=null, reelsView="cal";
+function reelVerdict(r){
+  const k=r.skip==null?null:+r.skip,w=+r.watch_s||0,vs=avgOf(reels,"views"),out=[];
+  if(k!=null)out.push(k<0.5?"Хук сильный: в первые 3 с ушли только "+pct(k)+".":k<=0.6?"Хук средний: за 3 с ушли "+pct(k)+". Попробуйте начать с результата или вопроса.":"Хук слабый: за 3 с ушли "+pct(k)+". Первую секунду надо переснять или перемонтировать.");
+  if(w)out.push(w>=10?"Досматривают хорошо: в среднем "+fmt(w,1)+" с.":"Смотрят в среднем "+fmt(w,1)+" с — середина провисает, сократите ролик или добавьте смену кадра каждые 2–3 с.");
+  if(vs&&r.views)out.push(r.views>=vs*1.3?"Просмотров на "+fmt((r.views/vs-1)*100,0)+"% больше среднего — формат стоит повторить.":r.views<=vs*0.7?"Просмотров на "+fmt((1-r.views/vs)*100,0)+"% меньше среднего.":"Просмотры на уровне среднего.");
+  if((+r.shares||0)+(+r.saves||0)>=10)out.push("Много сохранений и репостов — тема цепляет, сделайте продолжение.");
+  return out.join(" ");
+}
+function renderReels(){
+  const sumEl=$("reels-sum");
+  if(!reels.length){sumEl.textContent=proj==="yq"?"Instagram Yqylas пока без данных по рилсам":"нет данных";$("reels-cal").textContent="";$("reels-detail").textContent="";renderReelsTable();return}
+  const best=reels.slice().sort((a,b)=>(+b.watch_s||0)-(+a.watch_s||0))[0];
+  const good=reels.filter(r=>reelCls(r)==="good").length,bad=reels.filter(r=>reelCls(r)==="bad").length;
+  sumEl.textContent=reels.length+" рилсов · ср. просмотры "+fmt(avgOf(reels,"views"))+" · сильный хук "+good+", слабый "+bad+" · лучший по досмотру: "+reelName(best).slice(0,40)+(reelName(best).length>40?"…":"");
+  renderReelsTable();
+  // календарь
+  const cal=$("reels-cal");cal.textContent="";
+  const today=astanaToday(),start=addDays(today,-29),first=monday(start),byDay={};
+  reels.forEach(r=>{(byDay[r.date]=byDay[r.date]||[]).push(r)});
+  const g=el("div","cal");
+  ["Пн","Вт","Ср","Чт","Пт","Сб","Вс","Неделя"].forEach(h=>g.appendChild(el("div","hd",h)));
+  for(let w=first;w<=today;w=addDays(w,7)){
+    let cnt=0;
+    for(let i=0;i<7;i++){const d=addDays(w,i),list=byDay[d]||[],c=el("div","c");
+      const inRange=d>=start&&d<=today; if(!inRange&&!list.length)c.classList.add("out"); if(i>=5)c.classList.add("we"); if(d===today)c.classList.add("today");
+      if(inRange&&i<5&&!list.length&&d<today)c.classList.add("miss");
+      c.appendChild(el("div","dn",d.slice(8,10)+"."+d.slice(5,7)));
+      list.forEach(r=>{cnt++;const b=el("button","r "+reelCls(r));b.type="button";
+        b.title=reelName(r)+" — "+fmt(r.views)+" просмотров, уход за 3 с "+pct(r.skip);
+        b.textContent=shortN(r.views);const sm=el("small",null,r.watch_s!=null?fmt(r.watch_s,1)+" с":"");b.appendChild(sm);
+        if(reelSel===r.url+r.date)b.classList.add("sel");
+        b.addEventListener("click",()=>{reelSel=reelSel===r.url+r.date?null:r.url+r.date;renderReels()});
+        c.appendChild(b)});
+      g.appendChild(c)}
+    const full=addDays(w,4)<today, wk=el("div","wk"+(full?(cnt>=5?" ok":" low"):""));
+    wk.appendChild(document.createTextNode(cnt+"/5"));wk.appendChild(el("small",null,full?"рилсов":"идёт"));g.appendChild(wk);
+  }
+  cal.appendChild(g);
+  // разбор
+  const det=$("reels-detail");det.textContent="";
+  const r=reels.find(x=>x.url+x.date===reelSel);
+  if(r){const box=el("div","rdet");
+    const cap=el("div","cap");const a=el("a",null,reelName(r));a.href=r.url||"#";a.target="_blank";a.rel="noopener";cap.append(ddmm(r.date)+" · ",a);box.appendChild(cap);
+    const nums=el("div","nums");[["Просмотры",fmt(r.views)],["Охват",fmt(r.reach)],["Уход за 3 с",pct(r.skip)],["Ср. просмотр",r.watch_s!=null?fmt(r.watch_s,1)+" с":"—"],["Сохранения",fmt(r.saves)],["Репосты",fmt(r.shares)]]
+      .forEach(([k,v])=>{const d=el("div",null,k);d.appendChild(el("b",null,v));nums.appendChild(d)});
+    box.appendChild(nums);box.appendChild(el("div",null,reelVerdict(r)));det.appendChild(box)}
+  $("reels-cal").hidden=reelsView!=="cal";$("reels-detail").hidden=reelsView!=="cal";$("reels-list").hidden=reelsView!=="list";
+}
+$("reels-toggle").addEventListener("click",()=>{const b=$("reels-toggle"),open=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(open));$("reels-body").hidden=!open});
+document.querySelectorAll("#reels-view button").forEach(b=>b.addEventListener("click",()=>{reelsView=b.dataset.v;document.querySelectorAll("#reels-view button").forEach(x=>x.classList.toggle("on",x===b));renderReels()}));
+
+
+/* ---------- продажи ---------- */
+let sales=null, smonth=null;
+const money=v=>v==null||!isFinite(v)?"—":fmt(v)+" ₸";
+const mln=v=>v==null||!isFinite(v)?"—":fmt(v/1e6,1)+" млн ₸";
+function salesMonths(){return [...new Set((sales.school||[]).map(r=>r.date.slice(0,7)))].sort().reverse()}
+function planOf(m,who,metric){const p=(sales.plan||[]).find(x=>x.month===m&&x.manager===who&&x.metric===metric);return p?p.plan:null}
+function monthInfo(m){const [y,mo]=m.split("-").map(Number);const n=new Date(Date.UTC(y,mo,0)).getUTCDate();const t=astanaToday();
+  const elapsed=t.slice(0,7)===m?Math.max(0,+t.slice(8,10)-1):(t.slice(0,7)>m?n:0);return {n,elapsed,pace:elapsed/n}}
+function renderSalesMonth(){
+  const box=$("sales-tiles");box.textContent="";
+  if(!sales||!sales.school||!sales.school.length){box.textContent="Данных по продажам пока нет.";return}
+  const sel=$("sales-month");
+  if(!sel.options.length){salesMonths().forEach(m=>{const o=document.createElement("option");o.value=m;
+    o.textContent=new Date(m+"-01T00:00:00Z").toLocaleDateString("ru-RU",{month:"long",year:"numeric",timeZone:"UTC"});sel.appendChild(o)});
+    smonth=sel.value;if(!sel.dataset.bound){sel.addEventListener("change",()=>{smonth=sel.value;renderSales()});sel.dataset.bound="1"}}
+  const m=smonth, S=sales.school.filter(r=>r.date.startsWith(m)), M=sales.mgr.filter(r=>r.date.startsWith(m)), I=monthInfo(m);
+  const sm=k=>S.reduce((a,r)=>a+(+r[k]||0),0);
+  const rev=sm("revenue"), sal=sm("sales"), rec=sm("records"), held=sm("held"), paid=sm("paid"), ren=sm("renewals"), refund=sm("refund");
+  const pr=planOf(m,"Школа","revenue"), ps=planOf(m,"Школа","sales"), prc=planOf(m,"Школа","records"), ph=planOf(m,"Школа","held");
+  const calls=(sales.calls||[]).filter(c=>c.date.startsWith(m)), cs=k=>calls.reduce((a,c)=>a+(+c[k]||0),0);
+  $("sales-title").textContent="Продажи · прошло "+I.elapsed+" из "+I.n+" дн. ("+fmt(I.pace*100)+"%)";
+  $("rev-title").textContent="Выручка с начала месяца, млн ₸";$("lg-fact").textContent="Факт по дням";$("lg-plan").textContent="Темп к плану";$("fun-title").textContent="Воронка школы за месяц";$("mgr-title").textContent="Менеджеры";
+  const tile=(k,v,sub,cls)=>{const t=el("div","tile");t.append(el("div","k",k),el("div","v",v));const d=el("div","d "+(cls||"flat"),sub||" ");t.appendChild(d);box.appendChild(t)};
+  const vsPlan=(f,p)=>{if(!p)return ["плана нет","flat"];const r=f/p;return [fmt(r*100)+"% плана · темп "+fmt(I.pace*100)+"%", r>=I.pace*0.95?"up":r>=I.pace*0.8?"flat":"down"]};
+  let x=vsPlan(rev,pr);tile("Выручка",mln(rev),x[0],x[1]);
+  x=vsPlan(sal,ps);tile("Новые продажи",fmt(sal)+(ps?" из "+fmt(ps):""),x[0],x[1]);
+  x=vsPlan(rec,prc);tile("Записи на ПУ",fmt(rec)+(prc?" из "+fmt(prc):""),x[0],x[1]);
+  x=vsPlan(held,ph);tile("Проведено ПУ",fmt(held)+(ph?" из "+fmt(ph):""),x[0],x[1]);
+  tile("Средний чек",sal?money(rev/sal):"—","выручка / новые продажи");
+  tile("Явка на ПУ",rec?pct(held/rec):"—","проведено / записалось");
+  tile("ПУ → продажа",held?pct(sal/held):"—","продажи / проведено");
+  tile("Звонки отдела",fmt(cs("dials"))+" / "+fmt(cs("connects")),"наборы / дозвоны · пропущено "+fmt(cs("missed")),cs("missed")?"down":"flat");
+  // накопительная выручка
+  const days=[];let acc=0;for(let d=1;d<=I.n;d++){const ds=m+"-"+String(d).padStart(2,"0");const r=S.find(z=>z.date===ds);
+    if(ds<=astanaToday()){acc+=(r&&+r.revenue)||0}days.push({x:String(d),vals:[ds<=astanaToday()?acc/1e6:null],plan:pr?pr*d/I.n/1e6:null,tip:ddmm(ds)+": "+(ds<=astanaToday()?mln(acc):"—")+(pr?" · по темпу "+mln(pr*d/I.n):"")})}
+  bars($("ch-rev"),days,{colors:["--accent"],label:"Выручка с начала месяца",max:pr?pr/1e6:0,fmtTick:v=>fmt(v,1),line:days.map(d=>d.plan)});
+  // воронка
+  const f=$("sales-funnel");f.textContent="";const wrap=el("div","fun");
+  const steps=[["Лиды в CRM",sm("leads_crm")],["Квал. лиды",sm("qual")],["Записались на ПУ",rec],["Оплатили ПУ",paid],["Пришли на ПУ",held],["Купили",sal]].filter(s=>s[1]);
+  const top=Math.max(...steps.map(s=>s[1]),1);
+  steps.forEach((s,i)=>{const r=el("div","r");r.appendChild(el("span",null,s[0]+": "+fmt(s[1])));
+    const b=el("div","bar");const ii=document.createElement("i");ii.style.width=(100*s[1]/top)+"%";b.appendChild(ii);r.appendChild(b);
+    r.appendChild(el("span","cr",i?pct(s[1]/steps[i-1][1]):""));wrap.appendChild(r)});
+  if(ren||refund)wrap.appendChild(el("p","note","Продления: "+fmt(ren)+" · возвраты: "+money(refund)));
+  f.appendChild(wrap);
+  // менеджеры
+  const t=$("mgr-table");t.textContent="";
+  const names=[...new Set(M.map(r=>r.manager))];
+  const H=["Менеджер","Лиды","Записи","Пришли (свои)","Продажи","Выручка","План выручки","% плана","CR лид→запись","CR запись→явка","CR явка→покупка"];
+  const th=document.createElement("thead"),tr=document.createElement("tr");H.forEach(h=>tr.appendChild(el("th",null,h)));th.appendChild(tr);t.appendChild(th);
+  const tb=document.createElement("tbody");
+  names.map(n=>{const R=M.filter(r=>r.manager===n),q=k=>R.reduce((a,r)=>a+(+r[k]||0),0);
+    return {n,leads:q("leads"),rec:q("records"),own:q("came_own"),tomop:q("came_to_mop"),sal:q("sales"),rev:q("revenue"),pr:planOf(m,n,"revenue")}})
+   .sort((a,b)=>b.rev-a.rev).forEach(z=>{const r=document.createElement("tr");
+    const p=z.pr?z.rev/z.pr:null;
+    [z.n,fmt(z.leads),fmt(z.rec),fmt(z.own),fmt(z.sal),money(z.rev),money(z.pr)].forEach(v=>r.appendChild(el("td",null,v)));
+    const pc=el("td");if(p!=null){const ch=el("span","chip "+(p>=I.pace*0.95?"good":p>=I.pace*0.8?"warn":"bad"),pct(p));pc.appendChild(ch)}else pc.textContent="—";r.appendChild(pc);
+    [z.leads?pct(z.rec/z.leads):"—",z.rec?pct(z.own/z.rec):"—",z.tomop?pct(z.sal/z.tomop):"—"].forEach(v=>r.appendChild(el("td",null,v)));
+    tb.appendChild(r)});
+  t.appendChild(tb);
+}
+
+let smode="month", sweek=null;
+document.querySelectorAll("#sales .seg button").forEach(b=>b.addEventListener("click",()=>{smode=b.dataset.v;
+  document.querySelectorAll("#sales .seg button").forEach(x=>x.classList.toggle("on",x===b));renderSales()}));
+function dayPlan(ds,who,metric){const m=ds.slice(0,7),p=planOf(m,who,metric);if(p==null)return null;return p/monthInfo(m).n}
+function renderSales(){
+  const weekMode=smode==="week";
+  $("sales-month").hidden=weekMode;$("sales-week").hidden=!weekMode;$("sales-weeks-wrap").hidden=!weekMode;
+  if(!weekMode)return renderSalesMonth();
+  const box=$("sales-tiles");box.textContent="";
+  if(!sales||!sales.school||!sales.school.length){box.textContent="Данных по продажам пока нет.";return}
+  if(!$("sales-month").options.length){renderSalesMonth()} // заполнит список месяцев
+  const today=astanaToday();
+  const S=sales.school.filter(r=>r.date<=today), W={};
+  S.forEach(r=>{const w=monday(r.date);(W[w]=W[w]||[]).push(r)});
+  const allWeeks=Object.keys(W).sort();
+  const wsel=$("sales-week");
+  if(wsel.options.length!==allWeeks.length){wsel.textContent="";allWeeks.slice().reverse().forEach(w=>{const o=document.createElement("option");o.value=w;o.textContent=ddmm(w)+"–"+ddmm(addDays(w,6))+(w===monday(today)?" (текущая)":"");wsel.appendChild(o)});
+    if(!wsel.dataset.bound){wsel.addEventListener("change",()=>{sweek=wsel.value;renderSales()});wsel.dataset.bound="1"}}
+  if(!sweek||!allWeeks.includes(sweek))sweek=allWeeks[allWeeks.length-1];
+  wsel.value=sweek;
+  const idx=allWeeks.indexOf(sweek), weeks=allWeeks.slice(Math.max(0,idx-7),idx+1);
+  const agg=w=>{const R=W[w],q=k=>R.reduce((a,r)=>a+(+r[k]||0),0);
+    const plan=k=>{let t=0,any=false;for(let i=0;i<7;i++){const ds=addDays(w,i);if(ds>today)break;const p=dayPlan(ds,"Школа",k);if(p!=null){t+=p;any=true}}return any?t:null};
+    const calls=(sales.calls||[]).filter(c=>c.date>=w&&c.date<=addDays(w,6));const cq=k=>calls.reduce((a,c)=>a+(+c[k]||0),0);
+    return {w,days:R.filter(r=>r.date<=today).length,rev:q("revenue"),sal:q("sales"),rec:q("records"),held:q("held"),paid:q("paid"),leads:q("leads_crm"),qual:q("qual"),
+      prev:plan("revenue"),psal:plan("sales"),prec:plan("records"),pheld:plan("held"),dials:cq("dials"),conn:cq("connects"),missed:cq("missed"),hasCalls:calls.length>0}};
+  const A=weeks.map(agg), cur=A[A.length-1], prev=A[A.length-2];
+  const wlabel=x=>ddmm(x.w)+"–"+ddmm(addDays(x.w,6));
+  $("sales-title").textContent="Продажи · неделя "+wlabel(cur)+(cur.days<7?" (прошло "+cur.days+" дн.)":"");
+  const prevName=prev?"прошлая ("+ddmm(prev.w)+")":"прошлая";
+  const tile=(k,v,sub,cls)=>{const t=el("div","tile");t.append(el("div","k",k),el("div","v",v),el("div","d "+(cls||"flat"),sub||" "));box.appendChild(t)};
+  const vs=(f,p)=>p?[fmt(f/p*100)+"% плана недели",f/p>=0.95?"up":f/p>=0.8?"flat":"down"]:["плана нет","flat"];
+  const dlt=(a,b)=>b?" · "+(a>=b?"▲ ":"▼ ")+fmt(Math.abs(a-b)/b*100)+"% к прошлой неделе":"";
+  let x=vs(cur.rev,cur.prev);tile("Выручка",mln(cur.rev),x[0]+dlt(cur.rev,prev&&prev.rev),x[1]);
+  x=vs(cur.sal,cur.psal);tile("Новые продажи",fmt(cur.sal)+(cur.psal?" из "+fmt(cur.psal):""),x[0],x[1]);
+  x=vs(cur.rec,cur.prec);tile("Записи на ПУ",fmt(cur.rec)+(cur.prec?" из "+fmt(cur.prec):""),x[0],x[1]);
+  x=vs(cur.held,cur.pheld);tile("Проведено ПУ",fmt(cur.held)+(cur.pheld?" из "+fmt(cur.pheld):""),x[0],x[1]);
+  tile("Средний чек",cur.sal?money(cur.rev/cur.sal):"—",prev&&prev.sal?prevName+": "+money(prev.rev/prev.sal):"выручка / продажи");
+  tile("Явка на ПУ",cur.rec?pct(cur.held/cur.rec):"—",prev&&prev.rec?prevName+": "+pct(prev.held/prev.rec):"проведено / записалось");
+  tile("ПУ → продажа",cur.held?pct(cur.sal/cur.held):"—",prev&&prev.held?prevName+": "+pct(prev.sal/prev.held):"продажи / проведено");
+  tile("Звонки отдела",cur.hasCalls?fmt(cur.dials)+" / "+fmt(cur.conn):"—",cur.hasCalls?"наборы / дозвоны · пропущено "+fmt(cur.missed):"нет данных за неделю",cur.missed?"down":"flat");
+  // график по неделям
+  $("rev-title").textContent="Выручка по неделям, млн ₸";$("lg-fact").textContent="Факт за неделю";$("lg-plan").textContent="План недели (текущая — на сегодня)";
+  const d=A.map(z=>({x:ddmm(z.w),vals:[z.rev/1e6],tip:wlabel(z)+": "+mln(z.rev)+(z.prev?" · план "+mln(z.prev):"")+(z.days<7?" · неделя не полная":"")}));
+  bars($("ch-rev"),d,{colors:["--accent"],label:"Выручка по неделям",onPick:i=>{sweek=A[i].w;renderSales()},dim:d.length-1,max:Math.max(...A.map(z=>(z.prev||0)/1e6)),fmtTick:v=>fmt(v,1),line:A.map(z=>z.prev!=null?z.prev/1e6:null),labels:q=>fmt(q.vals[0],1)});
+  // воронка текущей недели
+  $("fun-title").textContent="Воронка за неделю "+wlabel(cur);
+  const f=$("sales-funnel");f.textContent="";const wrap=el("div","fun");
+  const steps=[["Лиды в CRM",cur.leads],["Квал. лиды",cur.qual],["Записались на ПУ",cur.rec],["Оплатили ПУ",cur.paid],["Пришли на ПУ",cur.held],["Купили",cur.sal]].filter(s=>s[1]);
+  const top=Math.max(...steps.map(s=>s[1]),1);
+  steps.forEach((s,i)=>{const r=el("div","r");r.appendChild(el("span",null,s[0]+": "+fmt(s[1])));const b=el("div","bar");const ii=document.createElement("i");ii.style.width=(100*s[1]/top)+"%";b.appendChild(ii);r.appendChild(b);r.appendChild(el("span","cr",i?pct(s[1]/steps[i-1][1]):""));wrap.appendChild(r)});
+  f.appendChild(wrap);
+  // таблица школы по неделям
+  const t=$("sales-weeks");t.textContent="";
+  const H=["Неделя","Выручка","План","% плана","Продажи","Записи","Проведено","Ср. чек","Явка","ПУ→продажа"];
+  const th=document.createElement("thead"),tr=document.createElement("tr");H.forEach(h=>tr.appendChild(el("th",null,h)));th.appendChild(tr);t.appendChild(th);
+  const tb=document.createElement("tbody");
+  allWeeks.slice(-12).map(agg).reverse().forEach(z=>{const r=document.createElement("tr");r.style.cursor="pointer";if(z.w===sweek)r.className="sel";r.title="Показать эту неделю";r.addEventListener("click",()=>{sweek=z.w;renderSales();$("sales").scrollIntoView({behavior:"smooth"})});r.appendChild(el("td",null,wlabel(z)+(z.days<7?" ("+z.days+" дн.)":"")));
+    [money(z.rev),money(z.prev)].forEach(v=>r.appendChild(el("td",null,v)));
+    const pc=el("td");if(z.prev){const p=z.rev/z.prev;pc.appendChild(el("span","chip "+(p>=0.95?"good":p>=0.8?"warn":"bad"),pct(p)))}else pc.textContent="—";r.appendChild(pc);
+    [fmt(z.sal),fmt(z.rec),fmt(z.held),z.sal?money(z.rev/z.sal):"—",z.rec?pct(z.held/z.rec):"—",z.held?pct(z.sal/z.held):"—"].forEach(v=>r.appendChild(el("td",null,v)));
+    tb.appendChild(r)});
+  t.appendChild(tb);
+  // менеджеры по неделям: продажи и выручка
+  $("mgr-title").textContent="Менеджеры по неделям: продажи · выручка";
+  const mt=$("mgr-table");mt.textContent="";
+  const last=weeks.slice(-6), MM=sales.mgr.filter(r=>r.date>=last[0]&&r.date<=today);
+  const names=[...new Set(MM.map(r=>r.manager))];
+  const th2=document.createElement("thead"),tr2=document.createElement("tr");tr2.appendChild(el("th",null,"Менеджер"));last.forEach(w=>tr2.appendChild(el("th",null,ddmm(w)+"–"+ddmm(addDays(w,6)))));th2.appendChild(tr2);mt.appendChild(th2);
+  const tb2=document.createElement("tbody");
+  names.map(n=>({n,cells:last.map(w=>{const R=MM.filter(r=>r.manager===n&&monday(r.date)===w);return {s:R.reduce((a,r)=>a+(+r.sales||0),0),v:R.reduce((a,r)=>a+(+r.revenue||0),0),any:R.length>0}})}))
+   .sort((a,b)=>b.cells.reduce((s,c)=>s+c.v,0)-a.cells.reduce((s,c)=>s+c.v,0))
+   .forEach(z=>{const r=document.createElement("tr");r.appendChild(el("td",null,z.n));z.cells.forEach(c=>r.appendChild(el("td",null,c.any?fmt(c.s)+" · "+fmt(c.v/1e6,2)+" млн":"—")));tb2.appendChild(r)});
+  mt.appendChild(tb2);
+}
+
+/* ---------- единый выбор периода (день / неделя / месяц / свои даты) ---------- */
+const PMODES=[["day","День"],["week","Неделя"],["month","Месяц"],["custom","Период"]];
+let PER=(()=>{try{const s=JSON.parse(localStorage.getItem("ps_per2")||"null");if(s&&s.mode)return s}catch(e){}return {mode:"week",anchor:null,from:null,to:null}})();
+function dayDiff(a,b){return Math.round((new Date(b+"T00:00:00Z")-new Date(a+"T00:00:00Z"))/864e5)}
+function mStart(s){return s.slice(0,8)+"01"}
+function mEnd(s){const [y,m]=s.split("-").map(Number);return s.slice(0,8)+String(new Date(Date.UTC(y,m,0)).getUTCDate()).padStart(2,"0")}
+function capf(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+const MON_RU=["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
+function perRange(p){p=p||PER;const t=astanaToday(),a=p.anchor||t;let f,to;
+  if(p.mode==="day"){f=to=a}
+  else if(p.mode==="week"){f=monday(a);to=addDays(f,6)}
+  else if(p.mode==="month"){f=mStart(a);to=mEnd(a)}
+  else{f=p.from||addDays(t,-29);to=p.to||t;if(f>to){const x=f;f=to;to=x}}
+  return {from:f,to:to>t?t:to,full:to}}
+function perPrev(r,p){p=p||PER;const n=dayDiff(r.from,r.to)+1;
+  if(p.mode==="month"){const pm=addDays(r.from,-1),f=mStart(pm),e=mEnd(pm);let to=addDays(f,n-1);if(to>e)to=e;return {from:f,to}}
+  if(p.mode==="week")return {from:addDays(r.from,-7),to:addDays(r.to,-7)};
+  return {from:addDays(r.from,-n),to:addDays(r.from,-1)}}
+function perPrevName(){return {day:"к предыдущему дню",week:"к прошлой неделе",month:"к прошлому месяцу",custom:"к прошлому такому же периоду"}[PER.mode]}
+function perLabel(r,p){p=p||PER;const t=astanaToday();
+  if(p.mode==="day")return ddmm(r.from)+"."+r.from.slice(0,4)+(r.from===t?" (сегодня)":"");
+  if(p.mode==="week"){const e=addDays(r.from,6);return "Неделя "+ddmm(r.from)+"–"+ddmm(e)+(r.to<e?" (по "+ddmm(r.to)+")":"")}
+  if(p.mode==="month"){const [y,m]=r.from.split("-").map(Number);return capf(MON_RU[m-1])+" "+y+(r.to<mEnd(r.from)?" (1–"+(+r.to.slice(8))+")":"")}
+  return ddmm(r.from)+"."+r.from.slice(0,4)+" – "+ddmm(r.to)+"."+r.to.slice(0,4)}
+function perShift(k){const t=astanaToday();let a=PER.anchor||t;
+  if(PER.mode==="custom"){const r=perRange(),n=dayDiff(r.from,r.to)+1;const f=addDays(r.from,n*k);if(f>t)return;PER.from=f;PER.to=addDays(r.to,n*k);return perChanged()}
+  if(PER.mode==="day")a=addDays(a,k);else if(PER.mode==="week")a=addDays(monday(a),7*k);
+  else{const [y,m]=a.split("-").map(Number);a=new Date(Date.UTC(y,m-1+k,1)).toISOString().slice(0,10)}
+  if(a>t)return;PER.anchor=a;perChanged()}
+function perChanged(){try{localStorage.setItem("ps_per2",JSON.stringify(PER))}catch(e){}renderPickers();renderTiles();renderCreatives();renderDash()}
+function renderPickers(){const r=perRange(),t=astanaToday();
+  document.querySelectorAll("[data-per]").forEach(h=>{
+    if(!h.dataset.built){h.dataset.built="1";h.className="per";
+      const seg=el("div","seg");seg.setAttribute("role","group");seg.setAttribute("aria-label","Период");
+      PMODES.forEach(([v,tx])=>{const b=el("button",null,tx);b.type="button";b.dataset.m=v;b.addEventListener("click",()=>{if(PER.mode===v)return;const o=perRange();PER.mode=v;if(v==="custom"){PER.from=o.from;PER.to=o.to}else PER.anchor=o.to;perChanged()});seg.appendChild(b)});
+      const nav=el("div","pnav"),pv=el("button",null,"←"),lb=el("span","plabel"),nx=el("button",null,"→");
+      pv.type=nx.type="button";pv.setAttribute("aria-label","Предыдущий период");nx.setAttribute("aria-label","Следующий период");
+      pv.addEventListener("click",()=>perShift(-1));nx.addEventListener("click",()=>perShift(1));nav.append(pv,lb,nx);
+      const cw=el("span","pcustom"),f=el("input","inp"),to=el("input","inp");f.type=to.type="date";f.setAttribute("aria-label","С");to.setAttribute("aria-label","По");
+      f.addEventListener("change",()=>{if(f.value&&f.validity.valid){PER.from=f.value;perChanged()}});
+      to.addEventListener("change",()=>{if(to.value&&to.validity.valid){PER.to=to.value;perChanged()}});
+      cw.append(f,el("span",null,"—"),to);h.append(seg,nav,cw)}
+    h.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.m===PER.mode));
+    h.querySelector(".plabel").textContent=perLabel(r);
+    const cw=h.querySelector(".pcustom");cw.hidden=PER.mode!=="custom";
+    const [f,to]=cw.querySelectorAll("input");f.value=r.from;to.value=r.to;f.max=to.max=t;
+    h.querySelector(".pnav button:last-child").disabled=r.full>=t;
+  })}
+
+/* ---------- курс ---------- */
+let FXK=null,FXP=null;
+function fxOf(d){const F=PAY&&PAY.fx;if(!F)return null;const v=(F.kaspi&&F.kaspi[d])||(F.daily&&F.daily[d])||(F.monthly&&F.monthly[d.slice(0,7)]);if(v)return v;
+  if(FXP!==PAY){FXP=PAY;FXK=Object.keys(F.daily||{}).sort()}let lo=0,hi=FXK.length-1,r=null;while(lo<=hi){const m=(lo+hi)>>1;if(FXK[m]<=d){r=FXK[m];lo=m+1}else hi=m-1}
+  return r?F.daily[r]:null}
+function fxSrc(a,b){const F=PAY&&PAY.fx;if(!F)return "";let k=0,n=0;for(let d=a;d<=b;d=addDays(d,1)){n++;if(F.kaspi&&F.kaspi[d])k++}
+  return k===n?"курс продажи Kaspi":k?"курс продажи Kaspi, где он записан, иначе официальный курс Нацбанка":"официальный курс Нацбанка РК"}
+
+/* ---------- креативы по периоду ---------- */
+function crData(){const D=proj==="yq"?(PAY&&PAY.yq&&PAY.yq.ads_daily):(PAY&&PAY.ads_daily);return D&&D.rows&&D.rows.length?D:null}
+function median(a){const v=a.slice().sort((x,y)=>x-y);return v.length?v[Math.floor(v.length/2)]:0}
+function renderCreatives(){
+  const D=crData();if(!D)return renderCreativesStatic();
+  const t=$("cr-table");t.textContent="";t.className="fit";
+  const R=perRange(),n=dayDiff(R.from,R.to)+1,crm=proj==="ps"&&PAY.crm_leads&&PAY.crm_leads.rows;
+  const G={},g=k=>G[k]||(G[k]={k,name:(D.ads[k]&&D.ads[k].n)||k,sp:0,im:0,cl:0,lp:0,fb:0,v3:0,v3im:0,th:0,crm:0,rec:0,came:0,sale:0,rev:0,kzt:0});
+  D.rows.forEach(x=>{if(x.d<R.from||x.d>R.to)return;const a=g(x.k);a.sp+=x.sp;a.im+=x.im;a.cl+=x.cl;a.lp+=x.lp;a.fb+=x.fb;a.th+=x.th;
+    if(x.v3!=null){a.v3+=x.v3;a.v3im+=x.im}a.kzt+=x.sp*(fxOf(x.d)||0)});
+  if(crm){const known=new Set(Object.keys(D.ads));
+    PAY.crm_leads.rows.forEach(l=>{if(l.d<R.from||l.d>R.to||!l.u)return;if(!known.has(l.u)&&!G[l.u]){G[l.u]={k:l.u,name:l.u,sp:0,im:0,cl:0,lp:0,fb:0,v3:0,v3im:0,th:0,crm:0,rec:0,came:0,sale:0,rev:0,kzt:0,old:true}}
+      const a=G[l.u];a.crm++;a.rec+=l.r;a.came+=l.c;a.sale+=l.s;a.rev+=l.p||0})}
+  let rows=Object.values(G).filter(a=>a.sp>=1||(a.old&&a.crm>=3));
+  const first=D.rows.reduce((m,x)=>x.d<m?x.d:m,"9999");
+  const cover=R.from<first?" Расход по креативам есть с "+ddmm(first)+"."+first.slice(0,4)+" — раньше видно только лиды из CRM.":"";
+  if(!rows.length){t.textContent="Нет данных за этот период.";$("cr-period").textContent=perLabel(R)+"."+cover;return}
+  const per=(a,b)=>b?a/b:null;
+  const met=a=>({cpm:per(a.sp*1000,a.im),hook:per(a.v3,a.v3im),hold:per(a.th,a.v3),ctr:per(a.cl,a.im),cpc:per(a.sp,a.cl),load:per(a.lp,a.cl),site:per(a.fb,a.lp),cpl:per(a.sp,a.fb),
+    cr:per(a.sp,a.rec),cc:per(a.sp,a.came),romi:a.kzt?(a.rev-a.kzt)/a.kzt:null});
+  const T=rows.reduce((s,a)=>{for(const k of["sp","im","cl","lp","fb","v3","v3im","th","crm","rec","came","sale","rev","kzt"])s[k]=(s[k]||0)+a[k];return s},{});
+  const A=met(T),med=median(rows.filter(a=>a.sp>0).map(a=>a.sp)),minSp=Math.max((crm?60:30)*Math.min(n,28)/28,med*0.4);
+  const LBL={hook:"хук (первые 3 с)",hold:"удержание видео",ctr:"клик по ссылке",site:"заявка на сайте"};
+  const weak=(a,x)=>{if(a.sp<minSp)return "мало данных";const bad=[];
+    for(const k in LBL)if(x[k]!=null&&A[k])bad.push([x[k]/A[k],LBL[k]]);
+    if(x.load!=null&&x.load<0.65)bad.push([x.load/0.65,"загрузка страницы"]);
+    if(crm&&a.rec>=8&&a.came/a.rec<0.25)bad.push([0.7,"явка на пробный"]);
+    const b=bad.filter(z=>z[0]<0.8).sort((p,q)=>p[0]-q[0]);return b.length?b.slice(0,2).map(z=>z[1]).join(", "):"всё на уровне среднего"};
+  const verdict=(a,x)=>{if(a.old)return "старый креатив";if(a.sp<minSp)return "мало данных";
+    if(crm){const avg=A.cc;if(a.came===0||(x.cc&&avg&&x.cc>=2.5*avg))return "отключить";if(x.cc&&avg&&x.cc<=0.75*avg&&a.came>=4)return "масштабировать";
+      if(a.rec>=8&&a.came/a.rec<0.25)return "записи не доходят";return "держать"}
+    if(!a.fb||(x.cpl&&A.cpl&&x.cpl>=1.6*A.cpl))return "отключить";if(x.cpl&&A.cpl&&x.cpl<=0.8*A.cpl)return "масштабировать";return "держать"};
+  rows.forEach(a=>{a.m=met(a)});
+  rows.sort((p,q)=>crm?((p.m.cc??1e9)-(q.m.cc??1e9))||q.sp-p.sp:((p.m.cpl??1e9)-(q.m.cpl??1e9)));
+  $("cr-period").textContent=perLabel(R)+". Итого: расход $"+fmt(T.sp)+", лидов Meta "+fmt(T.fb)+(crm?", в CRM "+fmt(T.crm)+", записей "+fmt(T.rec)+", пришли "+fmt(T.came)+", продаж "+fmt(T.sale)+(A.romi!=null?", ROMI "+fmt(A.romi*100)+"%":""):"")+
+    ". Среднее: хук "+pct(A.hook)+", CTR "+pct(A.ctr)+", заявка на сайте "+pct(A.site)+", CPL $"+fmt(A.cpl,2)+"."+(proj==="yq"?" Связи креативов с CRM у Yqylas пока нет — оценка по метрикам рекламы и CPL.":"")+cover;
+  const H=crm?["Креатив","Расход $","Лиды Meta","Лиды CRM","Записи","Пришли","Продажи","$ запись","$ приход","ROMI","Хук","CTR","Заявка","CPL $"]
+             :["Креатив","Расход $","Лиды Meta","CPM $","Хук","Удерж.","CTR","CPC $","Загрузка","Заявка","CPL $"];
+  const th=document.createElement("thead"),tr=document.createElement("tr");H.forEach(h=>tr.appendChild(el("th",null,h)));th.appendChild(tr);t.appendChild(th);
+  const tb=document.createElement("tbody");
+  rows.forEach(a=>{const x=a.m,tr=document.createElement("tr");
+    const v=crm?[a.sp?fmt(a.sp):"—",a.sp?a.fb:"—",a.crm,a.rec,a.came,a.sale,fmt(x.cr,0),fmt(x.cc,0),x.romi==null||!a.sale?"—":fmt(x.romi*100)+"%",pct(x.hook),pct(x.ctr),pct(x.site),fmt(x.cpl,2)]
+               :[fmt(a.sp),a.fb,fmt(x.cpm,2),pct(x.hook),pct(x.hold),pct(x.ctr),fmt(x.cpc,2),pct(x.load),pct(x.site),fmt(x.cpl,2)];
+    const c=el("td","name");c.appendChild(el("span","nm",a.name));const vd=verdict(a,x);c.appendChild(chipFor(vd));if(!a.old)c.appendChild(el("span","why",weak(a,x)));
+    tr.appendChild(c);v.forEach(z=>tr.appendChild(el("td",null,z==null?"—":String(z))));tb.appendChild(tr)});
+  t.appendChild(tb);
+}
+
+/* ---------- окупаемость маркетинга (вкладка «Общий») ---------- */
+function schoolRows(){if(proj==="yq")return ((PAY.yq&&PAY.yq.sales)||{}).school||[];return (PAY.school_full&&PAY.school_full.rows)||((PAY.sales||{}).school)||[]}
+function econ(a,b){
+  const S=schoolRows();
+  const DD={};(daily||[]).forEach(r=>{if(+r.spend>0)DD[r.date]=+r.spend});
+  const AD=crData();if(AD&&proj==="yq")AD.rows.forEach(x=>{DD["_"+x.d]=(DD["_"+x.d]||0)+x.sp});
+  let rev=0,held=0,sales=0,usd=0,kzt=0,days=0,noFx=0,fromRnp=0;
+  const byDay={};S.forEach(r=>{byDay[r.date]=r});
+  for(let d=a;d<=b;d=addDays(d,1)){const r=byDay[d];if(r){rev+=+r.revenue||0;held+=+r.held||0;sales+=+r.sales||0;days++}
+    let sp=proj==="yq"&&DD["_"+d]!=null?DD["_"+d]:DD[d];if(sp==null&&r&&+r.budget_usd>0){sp=+r.budget_usd;fromRnp++}
+    if(sp){usd+=sp;const fx=fxOf(d);if(fx)kzt+=sp*fx;else noFx++}}
+  return {rev,held,sales,usd,kzt,days,noFx,fromRnp,romi:kzt&&days?(rev-kzt)/kzt:null,share:rev&&days?kzt/rev:null,perTrial:held?rev/held:null,check:sales?rev/sales:null,fx:usd?kzt/usd:null}}
+function kzt(v){if(v==null||!isFinite(v))return "—";const a=Math.abs(v);return a>=1e6?fmt(v/1e6,a>=1e7?1:2)+" млн ₸":fmt(v)+" ₸"}
+function renderDash(){
+  const box=$("dash-tiles");if(!box||!PAY)return;box.textContent="";
+  const R=perRange(),PR=perPrev(R),E=econ(R.from,R.to),Pv=econ(PR.from,PR.to),pn=perPrevName();
+  const S=schoolRows();
+  $("dash-meta").textContent=perLabel(R)+(S.length?"":" · нет данных о продажах")+(E.days===0&&S.length?" · за эти даты дневных данных о продажах нет: дневные цифры есть с "+ddmm(S[0].date)+"."+S[0].date.slice(0,4)+", раньше — во вкладке «Стратегия»":"")+(PER.mode==="day"?" · за один день показатели сильно скачут: продажа обычно не в день рекламы":"");
+  const tile=(k,v,sub,cur,prev,good)=>{const t=el("div","tile");t.append(el("div","k",k),el("div","v",v));const d=el("div","d"," ");
+    if(cur!=null&&prev!=null&&prev!==0&&isFinite(cur)&&isFinite(prev)){const ch=(cur-prev)/Math.abs(prev),bt=ch*good>0.02,wr=ch*good<-0.02;d.className="d "+(bt?"up":wr?"down":"flat");d.textContent=(ch>0?"▲ ":ch<0?"▼ ":"")+fmt(Math.abs(ch)*100)+"% "+pn}
+    else if(sub){d.textContent=sub}t.appendChild(d);box.appendChild(t)};
+  tile("Выручка",kzt(E.rev),"",E.rev,Pv.rev,1);
+  tile("Выручка с 1 пробного",kzt(E.perTrial),"",E.perTrial,Pv.perTrial,1);
+  tile("ROMI маркетинга",E.romi==null?"—":fmt(E.romi*100)+"%","",E.romi,Pv.romi,1);
+  tile("Доля рекламы в выручке",E.share==null?"—":fmt(E.share*100,1)+"%","",E.share,Pv.share,-1);
+  tile("Расход на рекламу",E.usd?"$"+fmt(E.usd):"—",E.kzt?kzt(E.kzt):"",E.usd,Pv.usd,0);
+  tile("Проведено пробных",fmt(E.held),"",E.held,Pv.held,1);
+  tile("Новые продажи",fmt(E.sales),"",E.sales,Pv.sales,1);
+  tile("Выручка на продажу",kzt(E.check),"",E.check,Pv.check,1);
+  $("dash-fx").textContent=E.fx?("Курс: 1 $ = "+fmt(E.fx,2)+" ₸ — "+fxSrc(R.from,R.to)+(PER.mode==="day"?" на "+ddmm(R.from):", средний за период: каждый день считается по своему курсу")+"."+(E.fromRnp?" Расход за "+E.fromRnp+" дн. взят из РНП (бюджет на рекламу), остальные дни — из рекламного кабинета Meta.":""))
+    :"Курс: нет расходов за период.";
+  // по неделям
+  const t=$("dash-weeks");t.textContent="";const H=["Неделя","Выручка","Расход $","Расход ₸","ROMI","Доля рекламы","Выручка с пробного","Пробных","Продаж"];
+  const th=document.createElement("thead"),tr=document.createElement("tr");H.forEach(h=>tr.appendChild(el("th",null,h)));th.appendChild(tr);t.appendChild(th);
+  const tb=document.createElement("tbody");let w=monday(astanaToday());
+  for(let i=0;i<10;i++){const e=econ(w,addDays(w,6));if(!e.days&&!e.usd){w=addDays(w,-7);continue}const r=document.createElement("tr");
+    [ddmm(w)+"–"+ddmm(addDays(w,6)),kzt(e.rev),e.usd?"$"+fmt(e.usd):"—",kzt(e.kzt),e.romi==null?"—":fmt(e.romi*100)+"%",e.share==null?"—":fmt(e.share*100,1)+"%",kzt(e.perTrial),fmt(e.held),fmt(e.sales)].forEach(v=>r.appendChild(el("td",null,v)));
+    r.style.cursor="pointer";const ws=w;r.addEventListener("click",()=>{PER.mode="week";PER.anchor=ws;perChanged()});tb.appendChild(r);w=addDays(w,-7)}
+  t.appendChild(tb);
+}
+
+/* ---------- стратегия: годы и месяцы ---------- */
+let stYear=null;
+function stRows(){const S=((proj==="yq"?(PAY.yq&&PAY.yq.strategy):PAY.strategy)||[]).map(r=>Object.assign({},r)).sort((a,b)=>a.m<b.m?-1:1);
+  const D=proj==="yq"&&crData();if(D){const M={};D.rows.forEach(x=>{const m=x.d.slice(0,7),o=M[m]||(M[m]={u:0,k:0});o.u+=x.sp;o.k+=x.sp*(fxOf(x.d)||0)});
+    S.forEach(r=>{const o=M[r.m];if(o&&o.u>(+r.budget_usd||0)){r.budget_usd=o.u;r.budget_kzt=o.k;r.fromMeta=1}})}
+  return S}
+function stM(r){const rev=r.revenue,b=r.budget_kzt;return {romi:b&&rev!=null?(rev-b)/b:null,share:b&&rev?b/rev:null,perTrial:r.held&&rev!=null?rev/r.held:null,check:r.sales&&rev!=null?rev/r.sales:null,plan:r.plan_revenue&&rev!=null?rev/r.plan_revenue:null}}
+function renderStrategy(){
+  if(!PAY||!$("st-years"))return;const S=stRows(),yb=$("st-years");yb.textContent="";
+  if(!S.length){$("st-years-table").textContent="Нет данных.";$("st-months-table").textContent="";$("ch-strat").textContent="";return}
+  const years=[...new Set(S.map(r=>r.m.slice(0,4)))];if(!stYear||!years.includes(stYear))stYear=years[years.length-1];
+  const seg=el("div","seg");years.forEach(y=>{const b=el("button",null,y);b.type="button";b.classList.toggle("on",y===stYear);b.addEventListener("click",()=>{stYear=y;renderStrategy()});seg.appendChild(b)});yb.appendChild(seg);
+  const cur=astanaToday().slice(0,7);
+  $("st-meta").textContent=proj==="yq"?"Источник: РНП YDS (листы «Ввод продажи» и «Ввод маркетинг»). Школа работает с сентября 2026 года.":"Источник: РНП PianoSoul за 2022–2026 годы (колонки «ФАКТ» и «ПЛАН» листов месяцев). Школа открылась в ноябре 2022 года.";
+  // по годам
+  const Y={};S.forEach(r=>{const y=r.m.slice(0,4),a=Y[y]||(Y[y]={y,n:0,revenue:0,sales:0,held:0,records:0,leads:0,budget_kzt:0,bm:0,revB:0});a.n++;
+    for(const k of["revenue","sales","held","records","leads"])a[k]+=+r[k]||0;if(r.budget_kzt){a.budget_kzt+=r.budget_kzt;a.bm++;a.revB+=+r.revenue||0}});
+  const t=$("st-years-table");t.textContent="";const H=["Год","Месяцев","Выручка","Рост к пр. году","Продажи","Пробных","С 1 пробного","Средний чек","Бюджет рекламы ₸","ROMI","Доля рекламы"];
+  let th=document.createElement("thead"),tr=document.createElement("tr");H.forEach(h=>tr.appendChild(el("th",null,h)));th.appendChild(tr);t.appendChild(th);
+  let tb=document.createElement("tbody");
+  years.forEach((y,i)=>{const a=Y[y],p=Y[years[i-1]],r=document.createElement("tr");if(y===stYear)r.className="sel";
+    const grow=p&&p.n===a.n&&p.revenue?(a.revenue-p.revenue)/p.revenue:null;
+    const sameP=p?S.filter(x=>x.m.startsWith(p.y)&&S.some(z=>z.m===y+x.m.slice(4))).reduce((s,x)=>s+(+x.revenue||0),0):0;
+    const sameC=p?S.filter(x=>x.m.startsWith(y)&&S.some(z=>z.m===p.y+x.m.slice(4))).reduce((s,x)=>s+(+x.revenue||0),0):0;
+    const g=grow!=null?grow:(sameP?(sameC-sameP)/sameP:null);
+    const romi=a.budget_kzt?(a.revB-a.budget_kzt)/a.budget_kzt:null;
+    [y+(y===cur.slice(0,4)?" (по "+ddmm(astanaToday())+")":""),String(a.n),kzt(a.revenue),g==null?"—":(g>=0?"+":"")+fmt(g*100)+"%"+(grow==null?"*":""),fmt(a.sales),fmt(a.held),kzt(a.held?a.revenue/a.held:null),kzt(a.sales?a.revenue/a.sales:null),
+     a.budget_kzt?kzt(a.budget_kzt)+(a.bm<a.n?" ("+a.bm+" мес.)":""):"—",romi==null?"—":fmt(romi*100)+"%",a.budget_kzt&&a.revB?fmt(a.budget_kzt/a.revB*100,1)+"%":"—"].forEach(v=>r.appendChild(el("td",null,v)));
+    r.style.cursor="pointer";r.addEventListener("click",()=>{stYear=y;renderStrategy()});tb.appendChild(r)});
+  t.appendChild(tb);
+  // график
+  const py=String(+stYear-1),byM={};S.forEach(r=>byM[r.m]=r);
+  $("st-chart-title").textContent="Выручка по месяцам: "+stYear+" и "+py;$("st-lg-prev").textContent=py;$("st-lg-cur").textContent=stYear;
+  const data=MON_RU.map((mn,i)=>{const k=String(i+1).padStart(2,"0"),c=byM[stYear+"-"+k],p=byM[py+"-"+k];
+    return {x:mn.slice(0,3),vals:[p?(+p.revenue||0)/1e6:null,c?(+c.revenue||0)/1e6:null],tip:capf(mn)+": "+stYear+" — "+(c?kzt(c.revenue):"нет данных")+"; "+py+" — "+(p?kzt(p.revenue):"нет данных")}});
+  bars($("ch-strat"),data,{colors:["--muted","--accent"],label:"Выручка по месяцам, млн ₸",fmtTick:v=>fmt(v,v<10?1:0)});
+  // по месяцам
+  $("st-months-title").textContent="По месяцам "+stYear;
+  const m=$("st-months-table");m.textContent="";
+  const HM=["Месяц","Лиды","Записи","Пришли","Продажи","Выручка","План","% плана","К "+py,"С 1 пробного","Средний чек","Бюджет $","Бюджет ₸","ROMI","Доля рекламы"];
+  th=document.createElement("thead");tr=document.createElement("tr");HM.forEach(h=>tr.appendChild(el("th",null,h)));th.appendChild(tr);m.appendChild(th);
+  tb=document.createElement("tbody");
+  S.filter(r=>r.m.startsWith(stYear)).forEach(r=>{const x=stM(r),p=byM[py+r.m.slice(4)],tr=document.createElement("tr");if(r.m===cur)tr.className="sel";
+    const yoy=p&&p.revenue?(r.revenue-p.revenue)/p.revenue:null,mi=+r.m.slice(5)-1;
+    [capf(MON_RU[mi])+(r.m===cur?" (по "+ddmm(astanaToday())+")":""),fmt(r.leads),fmt(r.records),fmt(r.held),fmt(r.sales),kzt(r.revenue),kzt(r.plan_revenue),x.plan==null?"—":fmt(x.plan*100)+"%",
+     yoy==null?"—":(yoy>=0?"+":"")+fmt(yoy*100)+"%",kzt(x.perTrial),kzt(x.check),r.budget_usd?"$"+fmt(r.budget_usd):"—",kzt(r.budget_kzt),x.romi==null?"—":fmt(x.romi*100)+"%",x.share==null?"—":fmt(x.share*100,1)+"%"]
+     .forEach(v=>tr.appendChild(el("td",null,v)));tb.appendChild(tr)});
+  m.appendChild(tb);
+  $("st-note").textContent="* рост к тем же месяцам прошлого года (год ещё не закрыт или прошлый год неполный). "+(proj==="yq"?"Бюджет — расход из листа «Ввод маркетинг» РНП YDS. ":"Бюджет на рекламу в РНП: 2023 — в тенге (годовой план-факт), с июня 2024 — в долларах; за 2022 и январь–май 2024 в РНП не записан. Лиды с июня 2025 — лиды в CRM. ")+
+    (proj==="yq"?"Если в Meta расход за месяц больше, чем в РНП, берётся расход из Meta, переведённый в тенге по курсу каждого дня. ":"Перевод в тенге — по среднему официальному курсу Нацбанка за месяц (для 2023 года бюджет уже в тенге). ")+" ROMI = (выручка − бюджет) ÷ бюджет, выручка — вся выручка школы, включая продления.";
+}
+
+/* ---------- вкладки ---------- */
+let tab="summary", sumMode="week", sumKey=null;
+let sub="perf";try{sub=localStorage.getItem("ps_sub")==="content"?"content":"perf"}catch(e){}
+function showTab(t){
+  if(t==="performance"||t==="content"){sub=t==="content"?"content":"perf";t="marketing"}
+  tab=["summary","marketing","sales","strategy"].includes(t)?t:"summary";
+  document.querySelectorAll("section[data-tab]").forEach(x=>x.hidden=x.dataset.tab!==tab||(x.dataset.sub&&x.dataset.sub!==sub));
+  document.querySelectorAll(".subnav button").forEach(b=>b.classList.toggle("on",b.dataset.sub===sub));
+  $("sub-meta").textContent=sub==="perf"?"реклама, лиды, записи, креативы":"рилсы, сторис, охват";
+  try{localStorage.setItem("ps_sub",sub)}catch(e){}
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+  try{const h=tab==="marketing"?(sub==="content"?"content":"performance"):tab;if(location.hash!=="#"+h)history.replaceState(null,"","#"+h)}catch(e){}
+  if(!PAY)return;
+  if(tab==="marketing"){renderLeadsChart();renderRecChart();renderTaskChart();renderContentChart()}
+  if(tab==="sales")renderSales();
+  if(tab==="summary"){renderSummary();renderDash()}
+  if(tab==="strategy")renderStrategy();
+}
+document.querySelectorAll(".subnav button").forEach(b=>b.addEventListener("click",()=>{sub=b.dataset.sub;showTab("marketing")}));
+document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+window.addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
+document.querySelectorAll("#sum-seg button").forEach(b=>b.addEventListener("click",()=>{sumMode=b.dataset.v;sumKey=null;
+  document.querySelectorAll("#sum-seg button").forEach(x=>x.classList.toggle("on",x===b));renderSummary()}));
+$("sum-period").addEventListener("change",e=>{sumKey=e.target.value;renderSummary()});
+
+/* ---------- общий: план-факт и выводы ---------- */
+const MONTHS_RU=["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
+function lastDay(m){const [y,mo]=m.split("-").map(Number);return m+"-"+String(new Date(Date.UTC(y,mo,0)).getUTCDate()).padStart(2,"0")}
+function periods(mode){
+  const S=((sales&&sales.school)||[]).filter(r=>r.date<=astanaToday()), t=astanaToday();
+  if(mode==="week")return [...new Set(S.map(r=>monday(r.date)))].sort().reverse()
+    .map(w=>({key:w,from:w,to:addDays(w,6),label:ddmm(w)+"–"+ddmm(addDays(w,6))+(w===monday(t)?" (текущая)":"")}));
+  return [...new Set(S.map(r=>r.date.slice(0,7)))].sort().reverse()
+    .map(m=>({key:m,from:m+"-01",to:lastDay(m),label:MONTHS_RU[+m.slice(5)-1]+" "+m.slice(0,4)+(m===t.slice(0,7)?" (текущий)":"")}));
+}
+function nextPeriod(mode,p){if(mode==="week"){const f=addDays(p.from,7);return {from:f,to:addDays(f,6),label:"неделю "+ddmm(f)+"–"+ddmm(addDays(f,6))}}
+  const [y,mo]=p.key.split("-").map(Number);const nm=(mo===12?(y+1)+"-01":y+"-"+String(mo+1).padStart(2,"0"));return {key:nm,from:nm+"-01",to:lastDay(nm),label:MONTHS_RU[+nm.slice(5)-1]}}
+function prevPeriod(mode,p){if(mode==="week"){const f=addDays(p.from,-7);return {from:f,to:addDays(f,6)}}
+  const [y,mo]=p.key.split("-").map(Number);const pm=(mo===1?(y-1)+"-12":y+"-"+String(mo-1).padStart(2,"0"));return {from:pm+"-01",to:lastDay(pm)}}
+function inR(r,a,b){return r.date>=a&&r.date<=b&&r.date<=astanaToday()}
+function sumR(rows,a,b,k){return (rows||[]).filter(r=>inR(r,a,b)).reduce((x,r)=>x+(+r[k]||0),0)}
+function planR(a,b,who,metric,full){let t=0,any=false;for(let d=a;d<=b;d=addDays(d,1)){if(!full&&d>astanaToday())break;const p=dayPlan(d,who,metric);if(p!=null){t+=p;any=true}}return any?t:null}
+function facts(a,b){
+  const S=(sales&&sales.school)||[], D=daily||[];
+  const hasD=D.some(r=>inR(r,a,b)&&(+r.spend||0)>0);
+  const f={leads:sumR(S,a,b,"leads_crm"),records:sumR(S,a,b,"records"),held:sumR(S,a,b,"held"),sales:sumR(S,a,b,"sales"),revenue:sumR(S,a,b,"revenue"),
+    budget:hasD?sumR(D,a,b,"spend"):(S.some(r=>inR(r,a,b)&&r.budget_usd!=null)?sumR(S,a,b,"budget_usd"):null),
+    hasD,reels:sumR(D,a,b,"reels"),newads:sumR(D,a,b,"new_ads"),mktDays:D.filter(r=>inR(r,a,b)).length};
+  const days=[];for(let d=a;d<=b&&d<=astanaToday();d=addDays(d,1))days.push(d);
+  const comp=days.map(completion).filter(v=>v!=null);f.tasks=comp.length?comp.reduce((x,y)=>x+y,0)/comp.length:null;f.days=days.length;
+  const C=((sales&&sales.calls)||[]).filter(c=>inR(c,a,b));f.missed=C.reduce((x,c)=>x+(+c.missed||0),0);f.hasCalls=C.length>0;
+  return f;
+}
+function plans(a,b,full){const q=k=>planR(a,b,"Школа",k,full);return {leads:q("leads_crm"),records:q("records"),held:q("held"),sales:q("sales"),revenue:q("revenue"),budget:q("budget_usd")}}
+const dv=(a,b)=>a!=null&&b?a/b:null;
+function renderSummary(){
+  if(!PAY||!sales||!sales.school){$("sum-table").textContent="Нет данных.";return}
+  const list=periods(sumMode), sel=$("sum-period");
+  sel.textContent="";list.forEach(p=>{const o=document.createElement("option");o.value=p.key;o.textContent=p.label;sel.appendChild(o)});
+  if(!sumKey||!list.some(p=>p.key===sumKey))sumKey=list.length?list[0].key:null;
+  if(!sumKey)return; sel.value=sumKey;
+  const p=list.find(x=>x.key===sumKey), F=facts(p.from,p.to), PL=plans(p.from,p.to,false);
+  const pp=prevPeriod(sumMode,p), FP=facts(pp.from,pp.to);
+  const cur=p.to>=astanaToday(), name=proj==="yq"?"Yqylas":"PianoSoul";
+  $("sum-title").textContent="План-факт · "+name+" · "+p.label.replace(" (текущая)","").replace(" (текущий)","");
+  $("sum-meta").textContent=(cur?"Период идёт: прошло "+F.days+" дн., план считается до сегодня. ":"")+(sumMode==="week"?"Неделя Пн–Вс.":"Календарный месяц.");
+  // строки
+  const avgF=dv(F.revenue,F.sales), avgP=dv(PL.revenue,PL.sales);
+  const weeksIn=F.days/7, reelPlan=F.mktDays?5*F.mktDays/7:null, adsPlan=F.mktDays?3*F.mktDays/7:null;
+  const R=[["Результат"],
+    {k:"Выручка",p:PL.revenue,f:F.revenue,fm:mln},{k:"Новые продажи",p:PL.sales,f:F.sales},{k:"Средний чек",p:avgP,f:avgF,fm:money},
+    ["Воронка"],
+    {k:"Лиды",p:PL.leads,f:F.leads},{k:"Записи на ПУ",p:PL.records,f:F.records},{k:"Проведено ПУ",p:PL.held,f:F.held},
+    {k:"Лид → запись",p:dv(PL.records,PL.leads),f:dv(F.records,F.leads),fm:pct},{k:"Запись → явка",p:dv(PL.held,PL.records),f:dv(F.held,F.records),fm:pct},{k:"Явка → продажа",p:dv(PL.sales,PL.held),f:dv(F.sales,F.held),fm:pct},
+    ["Performance-маркетинг"],
+    {k:"Бюджет рекламы",p:PL.budget,f:F.budget,fm:v=>"$"+fmt(v),neutral:true},{k:"CPL (цена лида)",p:dv(PL.budget,PL.leads),f:dv(F.budget,F.leads),fm:v=>"$"+fmt(v,2),inv:true},
+    {k:"Стоимость продажи",p:dv(PL.budget,PL.sales),f:dv(F.budget,F.sales),fm:v=>"$"+fmt(v,0),inv:true},
+    {k:"Новые креативы",p:adsPlan,f:F.mktDays?F.newads:null},
+    ["Контент-маркетинг"],
+    {k:"Рилсы",p:reelPlan,f:F.mktDays?F.reels:null},
+    ["Маркетолог"],
+    {k:"Задачи маркетолога",p:0.8,f:F.tasks,fm:pct}];
+  const t=$("sum-table");t.textContent="";
+  const th=document.createElement("thead"),tr=document.createElement("tr");["Показатель","План","Факт","Выполнение","Отклонение"].forEach(h=>tr.appendChild(el("th",null,h)));th.appendChild(tr);t.appendChild(th);
+  const tb=document.createElement("tbody");
+  R.forEach(r=>{
+    if(Array.isArray(r)){const g=document.createElement("tr");g.className="grp";const c=el("td",null,r[0]);c.colSpan=5;g.appendChild(c);tb.appendChild(g);return}
+    const fm=r.fm||(v=>fmt(v)), row=document.createElement("tr");
+    row.appendChild(el("td",null,r.k));row.appendChild(el("td",null,r.p==null?"—":fm(r.p)));row.appendChild(el("td",null,r.f==null?"—":fm(r.f)));
+    const bc=el("td","bar"),dc=el("td");
+    if(r.p!=null&&r.f!=null&&r.p){let ratio=r.f/r.p;const score=r.inv?r.p/r.f:ratio;
+      const cls=r.neutral?(ratio<=1.05?"good":ratio<=1.2?"warn":"bad"):(score>=0.95?"good":score>=0.8?"warn":"bad");
+      const b=el("div","pbar");const i=document.createElement("i");i.className=cls;i.style.width=Math.min(100,ratio*100)+"%";b.appendChild(i);
+      const w=el("div");w.style.display="flex";w.style.gap="8px";w.style.alignItems="center";w.appendChild(b);b.style.flex="1";w.appendChild(el("span",null,fmt(ratio*100)+"%"));bc.appendChild(w);
+      const diff=r.f-r.p;dc.textContent=(diff>=0?"+":"−")+fm(Math.abs(diff));dc.className=cls==="good"?"up":cls==="bad"?"down":"flat"}
+    else{bc.textContent="—";dc.textContent=r.p==null&&r.f!=null?"плана нет":"—"}
+    row.append(bc,dc);tb.appendChild(row)});
+  t.appendChild(tb);
+  renderInsights(p,F,PL,FP);
+}
+function renderInsights(p,F,PL,FP){
+  const good=[],bad=[],next=[],per=sumMode==="week"?"недели":"месяца";
+  const ratio=(f,pl)=>f!=null&&pl?f/pl:null;
+  const mainM=[["Выручка","revenue",mln],["Новые продажи","sales",v=>fmt(v)],["Записи на ПУ","records",v=>fmt(v)],["Проведено ПУ","held",v=>fmt(v)],["Лиды","leads",v=>fmt(v)]];
+  const avg=dv(F.revenue,F.sales)||dv(PL.revenue,PL.sales);
+  mainM.forEach(([n,k,fm])=>{const r=ratio(F[k],PL[k]);if(r==null)return;
+    if(r>=1)good.push(n+": "+fm(F[k])+" — "+fmt(r*100)+"% плана "+per+".");
+    else if(r<0.9){const gap=PL[k]-F[k];bad.push(n+": "+fm(F[k])+" из "+fm(PL[k])+" ("+fmt(r*100)+"%) — не хватило "+fm(gap)+(k==="sales"&&avg?" ≈ "+mln(gap*avg):"")+".")}});
+  if(PL.revenue==null)bad.push("Нет плана на этот период в РНП — заполните план, чтобы видеть выполнение.");
+  // сравнение с прошлым периодом
+  if(FP.revenue&&F.revenue){const ch=F.revenue/FP.revenue-1;const full=p.to<astanaToday();
+    if(full&&ch>=0.1)good.push("Выручка выросла на "+fmt(ch*100)+"% к прошлому периоду ("+mln(FP.revenue)+" → "+mln(F.revenue)+").");
+    if(full&&ch<=-0.15)bad.push("Выручка упала на "+fmt(-ch*100)+"% к прошлому периоду ("+mln(FP.revenue)+" → "+mln(F.revenue)+").")}
+  // конверсии: находим узкое место
+  const conv=[["Лид → запись","lr",dv(F.records,F.leads),dv(PL.records,PL.leads),dv(FP.records,FP.leads)],
+              ["Запись → явка","rh",dv(F.held,F.records),dv(PL.held,PL.records),dv(FP.held,FP.records)],
+              ["Явка → продажа","hs",dv(F.sales,F.held),dv(PL.sales,PL.held),dv(FP.sales,FP.held)]];
+  let worst=null;
+  conv.forEach(([n,id,f,pl,prev])=>{if(f==null)return;const r=pl?f/pl:null;
+    if(r!=null&&r>=1.05)good.push(n+": "+pct(f)+" при плане "+pct(pl)+".");
+    else if(r==null&&prev&&f/prev>=1.1)good.push(n+": "+pct(f)+" — лучше прошлого периода ("+pct(prev)+").");
+    if(r!=null&&r<0.95&&(!worst||r<worst.r))worst={n,id,f,pl,r};
+    else if(r==null&&prev&&f/prev<=0.85&&(!worst))worst={n,id,f,pl:prev,r:f/prev,vsPrev:true}});
+  if(worst)bad.push("Главная потеря в воронке — «"+worst.n+"»: "+pct(worst.f)+" при "+(worst.vsPrev?"прошлом периоде ":"плане ")+pct(worst.pl)+".");
+  // реклама
+  const cpl=dv(F.budget,F.leads),cplP=dv(PL.budget,PL.leads);
+  if(cpl&&cplP){if(cpl<=cplP*0.9)good.push("Лид дешевле плана: $"+fmt(cpl,2)+" при плане $"+fmt(cplP,2)+".");else if(cpl>cplP*1.1)bad.push("Лид дороже плана: $"+fmt(cpl,2)+" при плане $"+fmt(cplP,2)+".")}
+  // менеджеры
+  const M=(sales.mgr||[]).filter(r=>inR(r,p.from,p.to)),names=[...new Set(M.map(r=>r.manager))];
+  const mres=names.map(n=>{const rv=M.filter(r=>r.manager===n).reduce((a,r)=>a+(+r.revenue||0),0),sl=M.filter(r=>r.manager===n).reduce((a,r)=>a+(+r.sales||0),0);
+    return {n,rv,sl,pl:planR(p.from,p.to,n,"revenue",false)}});
+  mres.filter(m=>m.pl&&m.rv/m.pl>=1).sort((a,b)=>b.rv/b.pl-a.rv/a.pl).slice(0,2).forEach(m=>good.push(m.n+": "+mln(m.rv)+", "+fmt(m.sl)+" продаж — "+fmt(m.rv/m.pl*100)+"% плана."));
+  const weakM=mres.filter(m=>m.pl&&m.rv/m.pl<0.7).sort((a,b)=>a.rv/a.pl-b.rv/b.pl);
+  weakM.slice(0,2).forEach(m=>bad.push(m.n+": "+mln(m.rv)+" — "+fmt(m.rv/m.pl*100)+"% плана, "+fmt(m.sl)+" продаж."));
+  if(!mres.some(m=>m.pl)&&mres.length){const top=mres.slice().sort((a,b)=>b.rv-a.rv)[0];if(top&&top.rv)good.push("Лучший менеджер периода — "+top.n+": "+mln(top.rv)+", "+fmt(top.sl)+" продаж.")}
+  // контент и задачи
+  if(F.mktDays){const rp=5*F.mktDays/7;
+    if(F.reels>=rp)good.push("Рилсы: "+fmt(F.reels)+" при плане "+fmt(rp)+".");else bad.push("Рилсы: "+fmt(F.reels)+" из "+fmt(rp)+" по плану.");
+    const ap=3*F.mktDays/7;if(F.newads<ap*0.7)bad.push("Новых креативов: "+fmt(F.newads)+" при плане "+fmt(ap)+".")}
+  const R=(reels||[]).filter(r=>r.date>=p.from&&r.date<=p.to&&r.skip!=null);
+  if(R.length){const b=R.slice().sort((a,b)=>(+b.watch_s||0)-(+a.watch_s||0))[0];const cap=(b.caption||"").replace(/@\S+/g,"").trim();
+    if((+b.watch_s||0)>=8)good.push("Лучший рилс по удержанию: «"+(cap?cap.slice(0,45):"без подписи")+"» — смотрят в среднем "+fmt(b.watch_s,1)+" с, "+fmt(b.views)+" просмотров.")}
+  if(F.tasks!=null){if(F.tasks>=0.8)good.push("Задачи маркетолога выполнены на "+pct(F.tasks)+".");else bad.push("Задачи маркетолога выполнены на "+pct(F.tasks)+" при цели 80%.")}
+  if(F.hasCalls&&F.missed>0)bad.push("Пропущено входящих звонков: "+fmt(F.missed)+".");
+  // креативы (окно последних 4 недель)
+  const cw=creatives&&creatives.rows&&creatives.to>=p.from&&creatives.from<=p.to;
+  if(cw){const top=creatives.rows.filter(r=>r.verdict==="масштабировать").slice(0,3);if(top.length)good.push("Лучшие креативы: "+top.map(r=>r.name).join(", ")+".");
+    const off=creatives.rows.filter(r=>r.verdict==="отключить");if(off.length)bad.push("Креативы без результата: "+off.map(r=>r.name+" ($"+fmt(r.spend)+")").join(", ")+".")}
+  // ---- что сделать ----
+  const np=nextPeriod(sumMode,p), NP=plans(np.from,np.to,true);
+  $("ins-next-title").textContent=sumMode==="week"?"Что сделать на следующей неделе":"Что сделать в следующем месяце";
+  if(NP.sales||NP.revenue){
+    const lead2sale=dv(F.sales,F.leads)||dv(FP.sales,FP.leads), rec2sale=dv(F.sales,F.records)||dv(FP.sales,FP.records);
+    const nd=sumMode==="week"?7:+np.to.slice(8,10);
+    let s="План на "+np.label+": "+(NP.revenue?mln(NP.revenue):"")+(NP.sales?" · "+fmt(NP.sales)+" продаж":"")+".";
+    if(NP.sales&&lead2sale)s+=" При нынешней конверсии нужно ~"+fmt(NP.sales/lead2sale)+" лидов (~"+fmt(NP.sales/lead2sale/nd)+" в день)"+(rec2sale?" и ~"+fmt(NP.sales/rec2sale)+" записей на ПУ (~"+fmt(NP.sales/rec2sale/nd)+" в день)":"")+".";
+    next.push(s)}
+  else if(sumMode==="month")next.push("Заполните план на "+np.label+" в РНП — без него не посчитать выполнение и нужный темп.");
+  if(worst){({lr:()=>next.push("Поднять «лид → запись»: первый ответ за 15 минут, дозвон в течение часа, 3 касания (звонок + WhatsApp + звонок), закрывать «дозвониться» через 7 дней с причиной."),
+    rh:()=>next.push("Поднять явку: подтверждение в WhatsApp сразу после записи, напоминания за день и за 2 часа, предоплата пробного."),
+    hs:()=>next.push("Поднять продажи после пробного: разбор записей пробных с РОПом, первым предлагать полный курс, рассрочка от школы, оффер с гарантией результата.")})[worst.id]()}
+  const lr=ratio(F.leads,PL.leads);
+  if(lr!=null&&lr<0.9){const top=cw?creatives.rows.filter(r=>r.verdict==="масштабировать").map(r=>r.name).slice(0,2):[];
+    next.push("Добрать лиды: "+(top.length?"увеличить бюджет на "+top.join(" и ")+", ":"")+"запустить 3–5 новых креативов.")}
+  if(cw){const off=creatives.rows.filter(r=>r.verdict==="отключить");if(off.length)next.push("Отключить: "+off.map(r=>r.name).join(", ")+" — освободившийся бюджет перевести на лидеров.")}
+  if(cpl&&cplP&&cpl>cplP*1.1)next.push("Снизить цену лида: протестировать новые хуки (первые 3 секунды) на лучших роликах.");
+  const ar=ratio(dv(F.revenue,F.sales),dv(PL.revenue,PL.sales));if(ar!=null&&ar<0.9)next.push("Поднять средний чек: первым предлагать полный курс, VIP — с отчётным концертом.");
+  weakM.slice(0,2).forEach(m=>next.push("Разбор с менеджером ("+m.n+"): прослушать 5 звонков и 3 пробных, план на "+(sumMode==="week"?"неделю":"месяц")+" — конкретные цифры записей и продаж."));
+  if(F.mktDays&&F.reels<5*F.mktDays/7)next.push("Контент: пакетная съёмка 6–8 роликов во вторник, держать запас 5 готовых рилсов, публиковать 1 в день.");
+  if(F.tasks!=null&&F.tasks<0.8)next.push("Дисциплина: маркетологу отмечать задачи каждый день, цель — 80% и выше.");
+  if(F.hasCalls&&F.missed>0)next.push("Перезванивать всем пропущенным входящим в течение 15 минут.");
+  const fill=(id,arr,empty)=>{const u=$(id);u.textContent="";(arr.length?arr:[empty]).slice(0,7).forEach(x=>u.appendChild(el("li",null,x)))};
+  fill("ins-good",good,"Пока нечем похвалиться: ни один показатель не выполнен.");
+  fill("ins-bad",bad,"Всё в плане — отставаний нет.");
+  fill("ins-next",next,"Держать текущий темп.");
+}
+
+function renderAll(){renderSales();renderTasks();renderTiles();renderWeeks();renderLeadsChart();renderRecChart();renderTaskChart();renderContentChart();renderCreatives();renderReels()}
+let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{renderLeadsChart();renderRecChart();renderTaskChart();renderContentChart()},150)});
+renderAll();
+
+/* ---------- данные: зашифрованный файл + Google Таблица для галочек ---------- */
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function decrypt(pw){
+  const r=await fetch("data.enc.json?t="+Date.now(),{cache:"no-store"});
+  if(!r.ok) throw new Error("nofile");
+  const j=await r.json();
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(j.salt),iterations:j.iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(j.iv)},key,b64(j.data));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function loadChecks(){
+  if(!cfg.apps_url){db=null;renderTasks();return}
+  try{const r=await fetch(cfg.apps_url+"?token="+encodeURIComponent(cfg.apps_token)+"&t="+Date.now());const j=await r.json();
+    if(j.error)throw new Error(j.error);checks=j.checks||{};tpl=j.template&&Array.isArray(j.template.daily)?j.template:null;content=j.content||{};db=true;canWrite=true;status("")}
+  catch(e){db=null;status("Не удалось загрузить отметки задач из Google Таблицы. Обновите страницу позже.")}
+  renderTasks();renderTaskChart();renderTiles();renderWeeks();renderPlan();if(tab==="summary")renderSummary();
+}
+/* ---------- контент-план недели + разбор от Claude ---------- */
+function mondayOf(s){const d=new Date(s+"T00:00:00Z");const w=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-w);return d.toISOString().slice(0,10)}
+function addDays(s,n){const d=new Date(s+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function defaultPlanWeek(){const t=astanaToday(),w=(new Date(t+"T00:00:00Z").getUTCDay()+6)%7;return w>=4?addDays(mondayOf(t),7):mondayOf(t)}
+function fmtTs(s){if(!s)return "";const m=s.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);return m?m[3]+"."+m[2]+" "+m[4]+":"+m[5]:s}
+function fbBody(text){
+  const box=el("div","body");let ul=null;
+  const inline=(node,str)=>{str.split(/(\*\*[^*]+\*\*)/).forEach(part=>{if(/^\*\*[^*]+\*\*$/.test(part))node.appendChild(el("b",null,part.slice(2,-2)));else if(part)node.appendChild(document.createTextNode(part))});return node};
+  String(text||"").split("\n").forEach(line=>{
+    const l=line.trim();
+    if(/^[-•*] /.test(l)){if(!ul){ul=el("ul");box.appendChild(ul)}ul.appendChild(inline(el("li"),l.slice(2)));return}
+    ul=null; if(!l)return;
+    if(/^#{1,4} /.test(l))box.appendChild(el("h4",null,l.replace(/^#+ /,"")));
+    else box.appendChild(inline(el("p"),l));
+  });
+  return box;
+}
+function renderPlan(){
+  const sel=$("plan-week"); if(!sel)return;
+  const cur=mondayOf(astanaToday()),weeks=new Set([addDays(cur,7),cur]);
+  Object.values(content).forEach(c=>{if(c.proj===proj)weeks.add(c.week)});
+  Object.keys(feedback).forEach(k=>{const [w,p]=k.split("|");if(p===proj)weeks.add(w)});
+  if(!planWeek)planWeek=defaultPlanWeek(); weeks.add(planWeek);
+  sel.textContent="";
+  [...weeks].sort().reverse().slice(0,12).forEach(w=>{const o=el("option",null,ddmm(w)+"–"+ddmm(addDays(w,6))+(w===cur?" · эта неделя":w===addDays(cur,7)?" · следующая":""));o.value=w;if(w===planWeek)o.selected=true;sel.appendChild(o)});
+  const k=planWeek+"|"+proj,c=content[k]||{},f=feedback[k];
+  $("plan-meta").textContent=(proj==="yq"?"Yqylas Dombyra School":"PianoSoul")+" · неделя "+ddmm(planWeek)+"–"+ddmm(addDays(planWeek,6));
+  if(document.activeElement!==$("plan-text"))$("plan-text").value=c.text||"";
+  if(document.activeElement!==$("plan-link"))$("plan-link").value=c.link||"";
+  $("plan-saved").textContent=c.updated?"Сохранено "+fmtTs(c.updated):(db?"Ещё не сохранён":"");
+  $("plan-save").disabled=!cfg.apps_url;
+  const box=$("plan-fb");box.textContent="";
+  if(f){
+    const stale=c.updated&&f.plan_updated&&c.updated>f.plan_updated;
+    const d=el("div","fb"+(stale?" stale":""));
+    d.appendChild(el("h3",null,"Разбор от Claude · "+fmtTs(f.at)));
+    if(stale)d.appendChild(el("div","meta","План изменён после разбора — новый разбор будет вечером."));
+    d.appendChild(fbBody(f.text));box.appendChild(d);
+  }else if(c.updated){box.appendChild(el("p","note","Разбор появится вечером."))}
+}
+if($("plan-week"))$("plan-week").addEventListener("change",e=>{planWeek=e.target.value;renderPlan()});
+if($("plan-save"))$("plan-save").addEventListener("click",()=>{
+  const text=$("plan-text").value.trim(),link=$("plan-link").value.trim();
+  if(!text&&!link&&!content[planWeek+"|"+proj]){$("plan-saved").textContent="Вставьте план или ссылку.";return}
+  const k=planWeek+"|"+proj,ts=new Date(Date.now()+5*3600e3).toISOString().slice(0,19);
+  content[k]={week:planWeek,proj,text,link,updated:ts};
+  $("plan-saved").textContent="Сохраняю…";
+  post({action:"content",week:planWeek,proj,text,link},"Контент-план не сохранился. Проверьте интернет и сохраните ещё раз.");
+  writing.then(()=>{if($("status").hidden)$("plan-saved").textContent="Сохранено "+fmtTs(ts)});
+  renderPlan();
+});
+async function loadFeedback(){
+  try{const r=await fetch("feedback.enc.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;
+    const j=await r.json();
+    const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(PW),"PBKDF2",false,["deriveKey"]);
+    const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(j.salt),iterations:j.iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+    const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(j.iv)},key,b64(j.data));
+    feedback=(JSON.parse(new TextDecoder().decode(pt)).items)||{};renderPlan();
+  }catch(e){}
+}
+function useProj(k){
+  if(!PAY)return; proj=k==="yq"&&PAY.yq?"yq":"ps";
+  const d=proj==="yq"?PAY.yq:PAY;
+  daily=((d.daily&&d.daily.rows)||[]).slice().sort((a,b)=>a.date<b.date?-1:1);
+  creatives=d.creatives||null; reels=(d.reels&&d.reels.rows)||[]; sales=d.sales||null;
+  $("proj-name").textContent=proj==="yq"?"Yqylas Dombyra School":"PianoSoul";
+  $("proj-sub").textContent=proj==="yq"?"домбыра мектебі":"школа фортепиано для взрослых";
+  document.title=(proj==="yq"?"Yqylas Dombyra School":"PianoSoul")+" · кабинет";
+  $("lg-t").textContent=proj==="yq"?"Лиды (все, из РНП)":"Таргет"; $("lg-o-wrap").hidden=proj==="yq";
+  $("sales-src").textContent=proj==="yq"?"Источник: РНП YDS (Google Таблица, листы «Ввод продажи» и «План РНП»). Звонков у Yqylas в этом разделе пока нет.":"Источник: РНП 2026 (Google Таблица) и звонки из amoCRM.";
+  $("sales-month").textContent="";$("sales-week").textContent="";smonth=null;sweek=null;
+  sumKey=null;
+  renderPickers();renderTiles();renderWeeks();renderLeadsChart();renderRecChart();renderContentChart();renderCreatives();renderReels();renderSales();renderPlan();
+  if(tab==="summary"){renderSummary();renderDash()}
+  if(tab==="strategy")renderStrategy();
+}
+const PAGE_PROJ=(document.querySelector('meta[name="proj"]')||{}).content==="yq"?"yq":"ps";
+$("proj-link").addEventListener("click",e=>{e.currentTarget.href=e.currentTarget.getAttribute("href").split("#")[0]+location.hash});
+function apply(p){
+  PAY=p; cfg=p.cfg||{};
+  $("updated").textContent=p.updated?"Обновлено "+new Date(p.updated).toLocaleString("ru-RU",{timeZone:"Asia/Almaty",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+  $("proj-link").hidden=true;
+  useProj(PAGE_PROJ); renderTasks(); renderTaskChart(); loadChecks();
+  showTab(location.hash.slice(1)||"summary");
+}
+async function unlock(pw,remember){
+  const btn=$("gate-btn"),err=$("gate-err");btn.disabled=true;btn.textContent="Открываю…";err.textContent="";
+  pw=String(pw||"").trim();
+  let p=null;
+  try{p=await decrypt(pw)}
+  catch(e){
+    if(e&&e.name==="OperationError"){err.textContent="Неверный пароль. Проверьте раскладку и заглавные буквы (нажмите «Показать пароль»).";try{localStorage.removeItem("ps_pw")}catch(x){}}
+    else if(e&&e.message==="nofile")err.textContent="Данные ещё не выложены. Попробуйте позже.";
+    else err.textContent="Не удалось загрузить данные: "+((e&&e.message)||e)+". Проверьте интернет и обновите страницу.";
+    btn.disabled=false;btn.textContent="Открыть";return}
+  PW=pw;
+  try{if(remember)localStorage.setItem("ps_pw",pw);else localStorage.removeItem("ps_pw")}catch(e){}
+  $("gate").hidden=true;
+  try{apply(p)}catch(e){const st=$("status");st.hidden=false;st.textContent="Часть страницы не отрисовалась: "+((e&&e.message)||e)+". Пришлите этот текст Алишеру.";console.error(e)}
+  btn.disabled=false;btn.textContent="Открыть";
+}
+$("showpw").addEventListener("change",e=>{$("pw").type=e.target.checked?"text":"password"});
+$("gate-form").addEventListener("submit",e=>{e.preventDefault();unlock($("pw").value,$("remember").checked)});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cfg.apps_url&&$("gate").hidden)loadChecks()});
+let saved=null;try{saved=localStorage.getItem("ps_pw")}catch(e){}
+if(saved)unlock(saved,true);else $("pw").focus();
+})();
+</script>
+</body>
+</html>
