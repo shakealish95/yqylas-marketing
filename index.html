@@ -297,12 +297,12 @@ a{color:var(--accent)}
   <section class="card" id="kpi-card" data-tab="marketing" data-sub="perf">
     <div class="dayhead"><h2 id="kpi-title">Последние 7 дней</h2><div data-per></div></div>
     <div class="tiles kp" id="tiles"></div>
-    <p class="note">Стрелка — изменение к предыдущему такому же периоду. Записи, приходы и продажи — по дате события в CRM (PianoSoul — amoCRM, Yqylas — РНП), все источники. Неделя — с понедельника по воскресенье, месяц — календарный.</p>
+    <p class="note">Стрелка — изменение к предыдущему такому же периоду. Записи, приходы и продажи — по дате события в CRM (PianoSoul — amoCRM, Yqylas — РНП), все источники. Неделя — с понедельника по воскресенье, месяц — календарный. Лиды в CRM — все лиды за период (таргет, органика и прочие); CPL CRM — весь расход на рекламу ÷ лиды в CRM. Квал. лиды — из РНП (строка «Квал лиды»), стоимость квала — расход за дни, где квал внесён в РНП, ÷ квал. лиды (дни без квала в РНП не учитываются).</p>
   </section>
 
   <section class="card" id="weeks" data-tab="marketing" data-sub="perf">
     <h2>Неделя к неделе · реклама</h2>
-    <div class="scroll"><table id="weeks-table"></table></div>
+    <div class="scroll"><table id="weeks-table" class="fit"></table></div>
     <p class="note">План: 3–5 новых креативов в неделю. CPL — расход на лиды таргета в CRM.</p>
   </section>
 
@@ -577,7 +577,8 @@ function renderTiles(){
   $("kpi-title").textContent=title;$("kpi-c-title").textContent=title;
   if(!A.length){[P,C].forEach(x=>{const p=document.createElement("p");p.className="meta";p.textContent=from>daily[daily.length-1].date?"Данных за этот день ещё нет: цифры за сегодня появятся в 21:30.":daily.length&&to<daily[0].date?"Дневные данные по рекламе есть с "+ddmm(daily[0].date)+"."+daily[0].date.slice(0,4)+".":"Нет данных за этот период.";$(x.id).appendChild(p)});return}
   const m=(rows,f,t)=>{const s=sum(rows,"spend"),lt=rows.reduce((a,r)=>a+leadsT(r),0),rec=sum(rows,"rec"),sale=sum(rows,"sale"),R=reelsIn(f,t);
-    return {spend:s,lt,cpl:div(s,lt),rec,cpr:div(s,rec),came:sum(rows,"came"),sale,cps:div(s,sale),newads:sum(rows,"new_ads"),
+    const la=rows.reduce((a,r)=>a+leadsAll(r),0),QS=schoolRows().filter(r=>r.date>=f&&r.date<=t&&r.qual!=null),qual=QS.length?sum(QS,"qual"):null,QD=new Set(QS.map(r=>r.date)),qsp=rows.filter(r=>QD.has(r.date)).reduce((a,r)=>a+(+r.spend||0),0);
+    return {spend:s,lt,cpl:div(s,lt),la,cpla:div(s,la),qual,cpq:qual?qsp/qual:null,rec,cpr:div(s,rec),came:sum(rows,"came"),sale,cps:div(s,sale),newads:sum(rows,"new_ads"),
       reels:sum(rows,"reels"),stories:sum(rows,"stories"),posts:sum(rows,"posts"),lo:sum(rows,"leads_org"),
       likes:R.reduce((x,r)=>x+(+r.likes||0),0),comm:R.reduce((x,r)=>x+(+r.comments||0),0),lpr:avgOf(R,"likes"),cpr2:avgOf(R,"comments")}};
   const a=m(A,from,to), b=m(B,pfrom,pto);
@@ -594,7 +595,7 @@ function renderTiles(){
     if(val!=null&&pv!=null&&pv!==0&&B.length){const ch=(val-pv)/Math.abs(pv);const better=ch*good>0.02,worse=ch*good<-0.02;
       dd.className="d "+(better?"up":worse?"down":"flat");dd.textContent=(ch>0?"▲ ":ch<0?"▼ ":"")+fmt(Math.abs(ch)*100,0)+"% "+prevName}
     t.appendChild(dd);host.appendChild(t)};
-  [["Расход","spend","$",0,0],["Лиды таргета","lt","",0,1],["CPL таргета","cpl","$",2,-1],["Записи на пробный","rec","",0,1],
+  [["Расход","spend","$",0,0],["Лиды таргета","lt","",0,1],["CPL таргета","cpl","$",2,-1],["Лиды в CRM","la","",0,1],["CPL CRM","cpla","$",2,-1],["Квал. лиды","qual","",0,1],["Стоимость квала","cpq","$",2,-1],["Записи на пробный","rec","",0,1],
    ["$ на запись","cpr","$",1,-1],["Пришли / продажи","came","",0,1],["$ на продажу","cps","$",0,-1],["Новые креативы","newads","",0,1]].forEach(x=>tile($("tiles"),x));
   [["Рилсы","reels","",0,1],["Сторис","stories","",0,1],["Посты в ленте","posts","",0,1],["Лиды из органики","lo","",0,1],
    ["Лайки на рилсы","likes","",0,1],["Комментарии на рилсы","comm","",0,1],["Лайков на 1 рилс","lpr","",0,1],["Комментариев на 1 рилс","cpr2","",1,1]]
@@ -606,7 +607,7 @@ function weeksData(){
   daily.forEach(r=>{const w=monday(r.date);(W[w]=W[w]||[]).push(r)});
   return Object.keys(W).sort().reverse().slice(0,8).map(w=>{const rows=W[w];const s=sum(rows,"spend"),lt=rows.reduce((a,r)=>a+leadsT(r),0);
     const days=[0,1,2,3,4].map(i=>addDays(w,i)).filter(d=>d<=astanaToday()), comp=days.map(completion).filter(v=>v!=null);
-    return {w,days:rows.length,spend:s,lt,lo:sum(rows,"leads_org"),cpl:div(s,lt),rec:sum(rows,"rec"),cpr:div(s,sum(rows,"rec")),came:sum(rows,"came"),sale:sum(rows,"sale"),
+    return {w,days:rows.length,spend:s,lt,la:rows.reduce((a,r)=>a+leadsAll(r),0),qual:(Q=>Q.length?sum(Q,"qual"):null)(schoolRows().filter(r=>r.date>=w&&r.date<=addDays(w,6)&&r.qual!=null)),qsp:(D=>rows.filter(r=>D.has(r.date)).reduce((a,r)=>a+(+r.spend||0),0))(new Set(schoolRows().filter(r=>r.date>=w&&r.date<=addDays(w,6)&&r.qual!=null).map(r=>r.date))),lo:sum(rows,"leads_org"),cpl:div(s,lt),rec:sum(rows,"rec"),cpr:div(s,sum(rows,"rec")),came:sum(rows,"came"),sale:sum(rows,"sale"),
       reels:sum(rows,"reels"),stories:sum(rows,"stories"),posts:sum(rows,"posts"),newads:sum(rows,"new_ads"),
       lk:reelsIn(w,addDays(w,6)).reduce((a,r)=>a+(+r.likes||0),0),cm:reelsIn(w,addDays(w,6)).reduce((a,r)=>a+(+r.comments||0),0),lpr:avgOf(reelsIn(w,addDays(w,6)),"likes"),tasks:comp.length?comp.reduce((a,b)=>a+b,0)/comp.length:null}});
 }
@@ -620,8 +621,8 @@ function weekTable(t,H,rowsFn){
   t.appendChild(tb);
 }
 function renderWeeks(){
-  weekTable($("weeks-table"),["Неделя","Расход $","Лиды таргет","CPL $","Записи","$ запись","Пришли","Продажи","$ продажа","Новые креативы"],
-    x=>[[fmt(x.spend)],[fmt(x.lt)],[fmt(x.cpl,2)],[fmt(x.rec)],[fmt(x.cpr,1)],[fmt(x.came)],[fmt(x.sale)],[fmt(div(x.spend,x.sale),0)],[x.newads,x.days===7?(x.newads>=3?"plan-ok":"plan-low"):""]]);
+  weekTable($("weeks-table"),["Неделя","Расход $","Лиды таргет","CPL $","Лиды CRM","CPL CRM $","Квал","$ квал","Записи","$ запись","Пришли","Продажи","$ продажа","Новые креативы"],
+    x=>[[fmt(x.spend)],[fmt(x.lt)],[fmt(x.cpl,2)],[fmt(x.la)],[fmt(div(x.spend,x.la),2)],[x.qual!=null?fmt(x.qual):"—"],[x.qual?fmt(x.qsp/x.qual,2):"—"],[fmt(x.rec)],[fmt(x.cpr,1)],[fmt(x.came)],[fmt(x.sale)],[fmt(div(x.spend,x.sale),0)],[x.newads,x.days===7?(x.newads>=3?"plan-ok":"plan-low"):""]]);
   weekTable($("weeks-c-table"),["Неделя","Рилсы","Сторис","Посты","Лайки на рилсы","Комментарии","Лайков на 1 рилс","Лиды органика"],
     x=>[[x.reels,x.days===7?(x.reels>=5?"plan-ok":"plan-low"):""],[igFirstStory&&addDays(x.w,6)>=igFirstStory?fmt(x.stories):"—"],[fmt(x.posts)],[fmt(x.lk)],[fmt(x.cm)],[x.lpr!=null?fmt(x.lpr):"—"],
         [proj==="yq"?"—":fmt(x.lo)]]);
