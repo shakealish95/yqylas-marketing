@@ -150,6 +150,7 @@ table.fit th,table.fit td,table.strat th,table.strat td{padding:6px 5px}
 .pcustom{display:flex;gap:4px;align-items:center}
 .pcustom .inp{padding:4px 6px;font-size:13px}
 .pcustom[hidden]{display:none}
+.sig-top{margin:4px 0 10px;font-size:14px}
 .fxnote{font-size:12px;color:var(--muted);margin-top:8px}
 table.strat td.cur{background:var(--accent-soft)}
 .yrsel{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -293,6 +294,13 @@ a{color:var(--accent)}
       <p class="note">Пунктир — цель 80%. Будние дни за 30 дней.</p></div>
   </section>
 
+
+  <section class="card" id="signals" data-tab="marketing" data-sub="perf">
+    <div class="dayhead"><h2>Заметка для таргетолога</h2><span class="meta" id="sig-meta"></span></div>
+    <div id="sig-head"></div>
+    <div class="scroll"><table id="sig-table" class="fit"></table></div>
+    <p class="note">Лесенка по расходу креатива за 30 дней: до $35 — обучение; $35–80 — реклама (цена перехода, CTR, цена лида Meta с переписками); $80–150 — записи на пробный; от $150 — приходы на пробный, 2+ продажи — не отключаем. Отключить — хуже средней в 2 раза или ноль; кандидат — хуже в 1,5 раза или просадка за 2 дня; масштабировать — лучше средней на 30%+. Решения — по понедельникам и четвергам, кандидаты — повод заранее снять замену.</p>
+  </section>
 
   <section class="card" id="kpi-card" data-tab="marketing" data-sub="perf">
     <div class="dayhead"><h2 id="kpi-title">Последние 7 дней</h2><div data-per></div></div>
@@ -1015,6 +1023,29 @@ function renderCreatives(){
   t.appendChild(tb);
 }
 
+/* ---------- заметка для таргетолога ---------- */
+function renderSignals(){
+  const S=((proj==="yq"?PAY.yq:PAY)||{}).signals,t=$("sig-table"),h=$("sig-head");t.textContent="";h.textContent="";
+  if(!S||!S.items){$("sig-meta").textContent="";h.appendChild(el("p","meta","Заметка появится после ночного обновления."));return}
+  const DN=["вс","пн","вт","ср","чт","пт","сб"],nd=S.next_decision,ndl=DN[new Date(nd+"T00:00:00Z").getUTCDay()]+" "+ddmm(nd);
+  $("sig-meta").textContent="данные по "+ddmm(S.data_to);
+  const top=el("div","sig-top");
+  top.appendChild(el("b",null,S.decision_today?"Сегодня день решений — отключаем и запускаем замену.":"Следующее решение: "+ndl+"."));
+  top.appendChild(document.createTextNode(S.prepare?" Подготовить новых роликов: "+S.prepare+".":" Замена пока не нужна."));h.appendChild(top);
+  const CH={"отключить":"bad","кандидат":"warn","масштабировать":"good","держать":"mute","обучение":"mute"};
+  const LB={"отключить":S.decision_today?"отключить":"отключить в "+ndl,"кандидат":"кандидат","масштабировать":"масштабировать","держать":"держать","обучение":"обучение"};
+  const crm=proj==="ps";
+  const H=["Креатив","Ступень","Расход 30 дн","CTR","$ переход","Лиды Meta","$ лид Meta"].concat(crm?["Лиды CRM","Записи","Пришли","Продажи"]:[]);
+  const th=document.createElement("thead"),tr=document.createElement("tr");H.forEach(x=>tr.appendChild(el("th",null,x)));th.appendChild(tr);t.appendChild(th);
+  const tb=document.createElement("tbody");
+  S.items.forEach(i=>{const m=i.m,r=document.createElement("tr");
+    const c=el("td","name");c.appendChild(el("span","nm",i.n));const ch=el("span","chip "+(CH[i.st]||"mute"),LB[i.st]||i.st);c.appendChild(ch);if(i.why)c.appendChild(el("span","why",i.why));r.appendChild(c);
+    [i.stage,"$"+fmt(m.sp),pct(m.ctr),m.lpv!=null?"$"+fmt(m.lpv,2):"—",fmt(m.leads)+(m.ms?" (переписки "+fmt(m.ms)+")":""),m.cpl!=null?"$"+fmt(m.cpl,2):"—"]
+      .concat(crm?[fmt(m.crm),fmt(m.r),fmt(m.c),fmt(m.s)]:[]).forEach(v=>r.appendChild(el("td",null,v)));
+    tb.appendChild(r)});
+  t.appendChild(tb);
+}
+
 /* ---------- окупаемость маркетинга (вкладка «Общий») ---------- */
 function schoolRows(){if(proj==="yq")return ((PAY.yq&&PAY.yq.sales)||{}).school||[];return (PAY.school_full&&PAY.school_full.rows)||((PAY.sales||{}).school)||[]}
 function econ(a,b){
@@ -1385,7 +1416,7 @@ function useProj(k){
   $("sales-src").textContent=proj==="yq"?"Источник: РНП YDS (Google Таблица, листы «Ввод продажи» и «План РНП»). Звонков у Yqylas в этом разделе пока нет.":"Источник: РНП 2026 (Google Таблица) и звонки из amoCRM.";
   $("sales-month").textContent="";$("sales-week").textContent="";smonth=null;sweek=null;
   sumKey=null;
-  renderPickers();renderTiles();renderWeeks();renderLeadsChart();renderRecChart();renderContentChart();renderCreatives();renderReels();renderSales();renderPlan();
+  renderSignals();renderPickers();renderTiles();renderWeeks();renderLeadsChart();renderRecChart();renderContentChart();renderCreatives();renderReels();renderSales();renderPlan();
   if(tab==="summary"){renderSummary();renderDash()}
   if(tab==="strategy")renderStrategy();
 }
