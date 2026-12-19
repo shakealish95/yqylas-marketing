@@ -1048,16 +1048,18 @@ function renderSignals(){
 
 /* ---------- окупаемость маркетинга (вкладка «Общий») ---------- */
 function schoolRows(){if(proj==="yq")return ((PAY.yq&&PAY.yq.sales)||{}).school||[];return (PAY.school_full&&PAY.school_full.rows)||((PAY.sales||{}).school)||[]}
+function cabFrom(){let f=null;(daily||[]).forEach(r=>{if(+r.spend>0&&(!f||r.date<f))f=r.date});const AD=crData();if(AD&&proj==="yq")AD.rows.forEach(x=>{if(!f||x.d<f)f=x.d});return f}
 function econ(a,b){
   const S=schoolRows();
   const DD={};(daily||[]).forEach(r=>{if(+r.spend>0)DD[r.date]=+r.spend});
   const AD=crData();if(AD&&proj==="yq")AD.rows.forEach(x=>{DD["_"+x.d]=(DD["_"+x.d]||0)+x.sp});
-  let rev=0,held=0,sales=0,usd=0,kzt=0,days=0,noFx=0,fromRnp=0;
+  let rev=0,held=0,sales=0,usd=0,kzt=0,days=0,noFx=0,noCab=0;const cab0=cabFrom(),T0=astanaToday();
   const byDay={};S.forEach(r=>{byDay[r.date]=r});
   for(let d=a;d<=b;d=addDays(d,1)){const r=byDay[d];if(r){rev+=+r.revenue||0;held+=+r.held||0;sales+=+r.sales||0;days++}
-    let sp=proj==="yq"&&DD["_"+d]!=null?DD["_"+d]:DD[d];if(sp==null&&r&&+r.budget_usd>0){sp=+r.budget_usd;fromRnp++}
+    let sp=proj==="yq"&&DD["_"+d]!=null?DD["_"+d]:DD[d];if(sp==null&&(!cab0||d<cab0)&&d<=T0)noCab++;
     if(sp){usd+=sp;const fx=fxOf(d);if(fx)kzt+=sp*fx;else noFx++}}
-  return {rev,held,sales,usd,kzt,days,noFx,fromRnp,romi:kzt&&days?(rev-kzt)/kzt:null,share:rev&&days?kzt/rev:null,perTrial:held?rev/held:null,check:sales?rev/sales:null,fx:usd?kzt/usd:null}}
+  const ok=!noCab;
+  return {rev,held,sales,usd,kzt,days,noFx,noCab,cab0,romi:ok&&kzt&&days?(rev-kzt)/kzt:null,share:ok&&rev&&days?kzt/rev:null,perTrial:held?rev/held:null,check:sales?rev/sales:null,fx:usd?kzt/usd:null}}
 function kzt(v){if(v==null||!isFinite(v))return "—";const a=Math.abs(v);return a>=1e6?fmt(v/1e6,a>=1e7?1:2)+" млн ₸":fmt(v)+" ₸"}
 function renderDash(){
   const box=$("dash-tiles");if(!box||!PAY)return;box.textContent="";
@@ -1075,7 +1077,7 @@ function renderDash(){
   tile("Проведено пробных",fmt(E.held),"",E.held,Pv.held,1);
   tile("Новые продажи",fmt(E.sales),"",E.sales,Pv.sales,1);
   tile("Выручка на продажу",kzt(E.check),"",E.check,Pv.check,1);
-  $("dash-fx").textContent=E.fx?("Курс: 1 $ = "+fmt(E.fx,2)+" ₸ — "+fxSrc(R.from,R.to)+(PER.mode==="day"?" на "+ddmm(R.from):", средний за период: каждый день считается по своему курсу")+"."+(E.fromRnp?" Расход за "+E.fromRnp+" дн. взят из РНП (бюджет на рекламу), остальные дни — из рекламного кабинета Meta.":""))
+  $("dash-fx").textContent=E.fx?("Курс: 1 $ = "+fmt(E.fx,2)+" ₸ — "+fxSrc(R.from,R.to)+(PER.mode==="day"?" на "+ddmm(R.from):", средний за период: каждый день считается по своему курсу")+"."+" Расход — только из рекламного кабинета Meta."+(E.noCab?" Данные кабинета есть с "+ddmm(E.cab0)+" — за более ранние дни расхода нет, поэтому ROMI и доля рекламы не считаются.":""))
     :"Курс: нет расходов за период.";
   // по неделям
   const t=$("dash-weeks");t.textContent="";const H=["Неделя","Выручка","Расход $","Расход ₸","ROMI","Доля рекламы","Выручка с пробного","Пробных","Продаж"];
@@ -1090,8 +1092,9 @@ function renderDash(){
 /* ---------- стратегия: годы и месяцы ---------- */
 let stYear=null;
 function stRows(){const S=((proj==="yq"?(PAY.yq&&PAY.yq.strategy):PAY.strategy)||[]).map(r=>Object.assign({},r)).sort((a,b)=>a.m<b.m?-1:1);
-  const D=proj==="yq"&&crData();if(D){const M={};D.rows.forEach(x=>{const m=x.d.slice(0,7),o=M[m]||(M[m]={u:0,k:0});o.u+=x.sp;o.k+=x.sp*(fxOf(x.d)||0)});
-    S.forEach(r=>{const o=M[r.m];if(o&&o.u>(+r.budget_usd||0)){r.budget_usd=o.u;r.budget_kzt=o.k;r.fromMeta=1}})}
+  const M={},add=(d,v)=>{const m=d.slice(0,7),o=M[m]||(M[m]={u:0,k:0,f:d});o.u+=v;o.k+=v*(fxOf(d)||0);if(d<o.f)o.f=d};
+  const D=proj==="yq"&&crData();if(D)D.rows.forEach(x=>add(x.d,+x.sp||0));else (daily||[]).forEach(r=>{if(+r.spend>0)add(r.date,+r.spend)});
+  S.forEach(r=>{const o=M[r.m];if(o&&(proj==="yq"||o.f<=r.m+"-02")){r.budget_usd=o.u;r.budget_kzt=o.k;r.fromMeta=1}});
   return S}
 function stM(r){const rev=r.revenue,b=r.budget_kzt;return {romi:b&&rev!=null?(rev-b)/b:null,share:b&&rev?b/rev:null,perTrial:r.held&&rev!=null?rev/r.held:null,check:r.sales&&rev!=null?rev/r.sales:null,plan:r.plan_revenue&&rev!=null?rev/r.plan_revenue:null}}
 function renderStrategy(){
@@ -1135,8 +1138,8 @@ function renderStrategy(){
      yoy==null?"—":(yoy>=0?"+":"")+fmt(yoy*100)+"%",kzt(x.perTrial),kzt(x.check),r.budget_usd?"$"+fmt(r.budget_usd):"—",kzt(r.budget_kzt),x.romi==null?"—":fmt(x.romi*100)+"%",x.share==null?"—":fmt(x.share*100,1)+"%"]
      .forEach(v=>tr.appendChild(el("td",null,v)));tb.appendChild(tr)});
   m.appendChild(tb);
-  $("st-note").textContent="* рост к тем же месяцам прошлого года (год ещё не закрыт или прошлый год неполный). "+(proj==="yq"?"Бюджет — расход из листа «Ввод маркетинг» РНП YDS. ":"Бюджет на рекламу в РНП: 2023 — в тенге (годовой план-факт), с июня 2024 — в долларах; за 2022 и январь–май 2024 в РНП не записан. Лиды с июня 2025 — лиды в CRM. ")+
-    (proj==="yq"?"Если в Meta расход за месяц больше, чем в РНП, берётся расход из Meta, переведённый в тенге по курсу каждого дня. ":"Перевод в тенге — по среднему официальному курсу Нацбанка за месяц (для 2023 года бюджет уже в тенге). ")+" ROMI = (выручка − бюджет) ÷ бюджет, выручка — вся выручка школы, включая продления.";
+  $("st-note").textContent="* рост к тем же месяцам прошлого года (год ещё не закрыт или прошлый год неполный). "+(proj==="yq"?"":"Бюджет в РНП: 2023 — в тенге (годовой план-факт), с июня 2024 — в долларах; за 2022 и январь–май 2024 в РНП не записан. Лиды с июня 2025 — лиды в CRM. ")+
+    (proj==="yq"?"Бюджет — расход из рекламного кабинета Meta, переведённый в тенге по курсу каждого дня. ":"Бюджет — расход из рекламного кабинета Meta за месяцы, где данные кабинета есть с начала месяца (с ноября 2026); за более ранние месяцы — бюджет из РНП, другого источника за прошлые годы нет. "+"Перевод в тенге — по среднему официальному курсу Нацбанка за месяц (для 2023 года бюджет уже в тенге). ")+" ROMI = (выручка − бюджет) ÷ бюджет, выручка — вся выручка школы, включая продления.";
 }
 
 /* ---------- вкладки ---------- */
@@ -1186,7 +1189,7 @@ function facts(a,b){
   const S=(sales&&sales.school)||[], D=daily||[];
   const hasD=D.some(r=>inR(r,a,b)&&(+r.spend||0)>0);
   const f={leads:sumR(S,a,b,"leads_crm"),records:sumR(S,a,b,"records"),held:sumR(S,a,b,"held"),sales:sumR(S,a,b,"sales"),revenue:sumR(S,a,b,"revenue"),
-    budget:hasD?sumR(D,a,b,"spend"):(S.some(r=>inR(r,a,b)&&r.budget_usd!=null)?sumR(S,a,b,"budget_usd"):null),
+    budget:hasD?sumR(D,a,b,"spend"):null,
     hasD,reels:sumR(D,a,b,"reels"),newads:sumR(D,a,b,"new_ads"),mktDays:D.filter(r=>inR(r,a,b)).length};
   const days=[];for(let d=a;d<=b&&d<=astanaToday();d=addDays(d,1))days.push(d);
   const comp=days.map(completion).filter(v=>v!=null);f.tasks=comp.length?comp.reduce((x,y)=>x+y,0)/comp.length:null;f.days=days.length;
