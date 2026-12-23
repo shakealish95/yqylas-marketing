@@ -150,7 +150,8 @@ table.fit th,table.fit td,table.strat th,table.strat td{padding:6px 5px}
 .pcustom{display:flex;gap:4px;align-items:center}
 .pcustom .inp{padding:4px 6px;font-size:13px}
 .pcustom[hidden]{display:none}
-.sig-top{margin:4px 0 10px;font-size:14px}
+.sig-top{margin:4px 0 6px;font-size:14px}
+.sig-how{margin:4px 0 10px;font-size:13.5px}.sig-how summary{cursor:pointer;font-weight:600}.sig-how ol{margin:6px 0 0 18px;padding:0}.sig-how li{margin:3px 0}
 .fxnote{font-size:12px;color:var(--muted);margin-top:8px}
 table.strat td.cur{background:var(--accent-soft)}
 .yrsel{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -1028,14 +1029,26 @@ function renderSignals(){
   const S=((proj==="yq"?PAY.yq:PAY)||{}).signals,t=$("sig-table"),h=$("sig-head");t.textContent="";h.textContent="";
   if(!S||!S.items){$("sig-meta").textContent="";h.appendChild(el("p","meta","Заметка появится после ночного обновления."));return}
   const DN=["вс","пн","вт","ср","чт","пт","сб"],nd=S.next_decision,ndl=DN[new Date(nd+"T00:00:00Z").getUTCDay()]+" "+ddmm(nd);
-  $("sig-meta").textContent="данные по "+ddmm(S.data_to);
+  const f30=addDays(S.data_to,-29),f14=addDays(S.data_to,-13);
+  $("sig-meta").textContent="период: "+ddmm(f30)+"–"+ddmm(S.data_to)+" (30 дней)";
   const top=el("div","sig-top");
   top.appendChild(el("b",null,S.decision_today?"Сегодня день решений — отключаем и запускаем замену.":"Следующее решение: "+ndl+"."));
-  top.appendChild(document.createTextNode(S.prepare?" Подготовить новых роликов: "+S.prepare+".":" Замена пока не нужна."));h.appendChild(top);
+  top.appendChild(document.createTextNode(S.prepare?" Подготовить новых роликов: "+S.prepare+" (на каждый креатив «отключить» и «кандидат» — по одной замене).":" Замена пока не нужна."));h.appendChild(top);
+  const A=S.avg||{},av=["CTR "+pct(A.ctr),"переход "+(A.lpv!=null?"$"+fmt(A.lpv,2):"—"),"лид Meta "+(A.cpl!=null?"$"+fmt(A.cpl,2):"—")].concat(proj==="ps"?["запись "+(A.rec!=null?"$"+fmt(A.rec,0):"—"),"приход "+(A.came!=null?"$"+fmt(A.came,0):"—")]:[]);
+  h.appendChild(el("p","meta","Цифры в таблице — за 30 дней ("+ddmm(f30)+"–"+ddmm(S.data_to)+"), по каждому креативу. С чем сравниваем — средние по всем активным креативам: "+av.join(" · ")+" (CTR, переход и лид Meta — за 14 дней, "+ddmm(f14)+"–"+ddmm(S.data_to)+"; запись и приход — за 30 дней). «Просадка за 2 дня» — "+ddmm(addDays(S.data_to,-1))+"–"+ddmm(S.data_to)+" против 7 дней до этого."));
+  const how=document.createElement("details");how.className="sig-how";how.appendChild(el("summary",null,"Как принимать решение"));
+  const ol=document.createElement("ol");
+  ["Решения — по понедельникам и четвергам утром. В другие дни ничего не отключаем, только смотрим и готовим ролики.",
+   "«Отключить» — в день решения выключаем и на его место запускаем новый ролик.",
+   "«Кандидат» — пока работает, но слабее остальных или просел за 2 дня. Не выключаем, а готовим ему замену. Если к дню решения стал «отключить» — выключаем.",
+   "«Масштабировать» — поднимаем бюджет на 20–30%, не чаще раза в 3 дня.",
+   "«Держать» и «обучение» — не трогаем. Креативу до $35 расхода рано выносить решение.",
+   "Ступень показывает, по чему судим креатив: до $80 — по рекламе (цена перехода, CTR, цена лида Meta), $80–150 — по записям на пробный, от $150 — по приходам на пробный. Продажи — подтверждение: 2+ продажи — не отключаем."].forEach(t=>ol.appendChild(el("li",null,t)));
+  how.appendChild(ol);h.appendChild(how);
   const CH={"отключить":"bad","кандидат":"warn","масштабировать":"good","держать":"mute","обучение":"mute"};
   const LB={"отключить":S.decision_today?"отключить":"отключить в "+ndl,"кандидат":"кандидат","масштабировать":"масштабировать","держать":"держать","обучение":"обучение"};
   const crm=proj==="ps";
-  const H=["Креатив","Ступень","Расход 30 дн","CTR","$ переход","Лиды Meta","$ лид Meta"].concat(crm?["Лиды CRM","Записи","Пришли","Продажи"]:[]);
+  const H=["Креатив","Ступень","Расход","CTR","$ переход","Лиды Meta","$ лид Meta"].concat(crm?["Лиды CRM","Записи","Пришли","Продажи"]:[]);
   const th=document.createElement("thead"),tr=document.createElement("tr");H.forEach(x=>tr.appendChild(el("th",null,x)));th.appendChild(tr);t.appendChild(th);
   const tb=document.createElement("tbody");
   S.items.forEach(i=>{const m=i.m,r=document.createElement("tr");
