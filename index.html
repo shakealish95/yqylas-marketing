@@ -162,6 +162,9 @@ tr.sel td{background:var(--accent-soft)}
 .chip.warn{background:var(--warn-soft);color:var(--warn)}
 .chip.bad{background:var(--bad-soft);color:var(--bad)}
 .chip.mute{background:var(--line);color:var(--muted)}
+.chip.info{background:#e6eefb;color:#3559a8}
+tr.sig-off td{color:var(--muted)}tr.sig-off .nm{text-decoration:line-through}
+td.sig-sep{font-size:12.5px;font-weight:600;color:var(--muted);padding-top:14px}
 .plan-ok{color:var(--good);font-weight:600}.plan-low{color:var(--bad);font-weight:600}
 a{color:var(--accent)}
 
@@ -1043,16 +1046,19 @@ function renderSignals(){
    "«Кандидат» — пока работает, но слабее остальных или просел за 2 дня. Не выключаем, а готовим ему замену. Если к дню решения стал «отключить» — выключаем.",
    "«Масштабировать» — поднимаем бюджет на 20–30%, не чаще раза в 3 дня.",
    "«Держать» и «обучение» — не трогаем. Креативу до $35 расхода рано выносить решение.",
+   "Статусы берутся из кабинета: выключенные креативы уходят вниз с пометкой «отключён» и в средние не входят. «Копия» — дубль успешного креатива; первые $35 он на обучении.",
    "Ступень показывает, по чему судим креатив: до $80 — по рекламе (цена перехода, CTR, цена лида Meta), $80–150 — по записям на пробный, от $150 — по приходам на пробный. Продажи — подтверждение: 2+ продажи — не отключаем."].forEach(t=>ol.appendChild(el("li",null,t)));
   how.appendChild(ol);h.appendChild(how);
-  const CH={"отключить":"bad","кандидат":"warn","масштабировать":"good","держать":"mute","обучение":"mute"};
-  const LB={"отключить":S.decision_today?"отключить":"отключить в "+ndl,"кандидат":"кандидат","масштабировать":"масштабировать","держать":"держать","обучение":"обучение"};
+  const CH={"отключить":"bad","кандидат":"warn","масштабировать":"good","держать":"mute","обучение":"mute","отключён":"mute"};
+  const LB={"отключить":S.decision_today?"отключить":"отключить в "+ndl,"кандидат":"кандидат","масштабировать":"масштабировать","держать":"держать","обучение":"обучение","отключён":"⏸ отключён"};
   const crm=proj==="ps";
   const H=["Креатив","Ступень","Расход","CTR","$ переход","Лиды Meta","$ лид Meta"].concat(crm?["Лиды CRM","Записи","Пришли","Продажи"]:[]);
   const th=document.createElement("thead"),tr=document.createElement("tr");H.forEach(x=>tr.appendChild(el("th",null,x)));th.appendChild(tr);t.appendChild(th);
   const tb=document.createElement("tbody");
+  let offHead=false;
   S.items.forEach(i=>{const m=i.m,r=document.createElement("tr");
-    const c=el("td","name");c.appendChild(el("span","nm",i.n));const ch=el("span","chip "+(CH[i.st]||"mute"),LB[i.st]||i.st);c.appendChild(ch);if(i.why)c.appendChild(el("span","why",i.why));r.appendChild(c);
+    if(i.st==="отключён"){r.className="sig-off";if(!offHead){offHead=true;const hr=document.createElement("tr"),hc=el("td","sig-sep","Выключены в кабинете — для истории, решений по ним не нужно");hc.colSpan=H.length;hr.appendChild(hc);tb.appendChild(hr)}}
+    const c=el("td","name");c.appendChild(el("span","nm",i.n));const ch=el("span","chip "+(CH[i.st]||"mute"),LB[i.st]||i.st);c.appendChild(ch);if(i.copy){c.appendChild(document.createTextNode(" "));c.appendChild(el("span","chip info","копия"))}if(i.why)c.appendChild(el("span","why",i.why));r.appendChild(c);
     [i.stage,"$"+fmt(m.sp),pct(m.ctr),m.lpv!=null?"$"+fmt(m.lpv,2):"—",fmt(m.leads)+(m.ms?" (переписки "+fmt(m.ms)+")":""),m.cpl!=null?"$"+fmt(m.cpl,2):"—"]
       .concat(crm?[fmt(m.crm),fmt(m.r),fmt(m.c),fmt(m.s)]:[]).forEach(v=>r.appendChild(el("td",null,v)));
     tb.appendChild(r)});
